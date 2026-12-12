@@ -23,12 +23,11 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,20px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pdate{color:var(--mut,#9a9a9a)}.pdate.fresh,.pdate.fresh b{color:var(--hi);font-weight:600}
-.demo{margin:16px 0 0;font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
 <style>
-.top{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.top{position:relative;overflow:hidden;overflow:clip;border-bottom:1px solid var(--line)}
 .top::before{content:"";position:absolute;inset:-40% -10% auto auto;width:520px;height:320px;background:radial-gradient(closest-side,rgba(224,237,157,.16),transparent);pointer-events:none}
 .bar1{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:26px 0 18px;position:relative}
 .ttl{font-size:clamp(26px,3.4vw,34px);line-height:1.15;color:var(--hi)}
@@ -67,7 +66,7 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
     </nav>
   </div>
 </header>
-<div class="wrap"><p class="demo">Demo with example data. Nothing is saved; reload the page to start over.</p><div class="note" id="msg" role="status" hidden></div></div>
+<div class="wrap"><div class="note" id="msg" role="status" hidden></div></div>
 
 <style>
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 8px}
@@ -142,10 +141,11 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
 </main>
 
 <style>
-.pill[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--dark)}
-.set-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 18px}
+.set-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 18px}
 .set-head h2{font-size:24px;color:var(--hi);outline:none}
-.set-head a{font-size:14px}
+.set-head{margin-top:32px}
+body.on-set .tabs,body.on-set .acts,body.on-set #subline{display:none}
+body.on-set .bar1{padding-bottom:22px}
 .card{border:1px solid var(--line);border-radius:18px;background:#0d0d0d;padding:22px 24px 10px;margin-bottom:12px}
 .card h3{font-size:17px;color:var(--hi);font-weight:500;margin:0}
 .card .hint{font-size:14px;color:var(--mut);font-weight:400;margin:4px 0 8px}
@@ -191,7 +191,7 @@ body.on-set:has(#savebar:not([hidden])) .totop{bottom:96px}
 <main class="wrap" id="view-settings" hidden>
   <div class="set-head">
     <h2 id="set-title" tabindex="-1">Settings</h2>
-    <a href="#matches">← Back to matches</a>
+    <button type="button" class="pill" id="set-close"><span aria-hidden="true">✕</span>&nbsp; Close settings</button>
   </div>
   <form id="setform" novalidate>
     <section class="card" aria-labelledby="s-profile">
@@ -476,14 +476,15 @@ function renderPipe(){
     </div><div class="det" hidden></div></article>`}).join("")+moreBtn(rows.length-limP,"p");
 }
 
+let backTo="#matches";
 function route(){
   const h=location.hash,v=h==="#settings"?"settings":h==="#open"||h==="#pipeline"?"open":h==="#all"?"all":"matches";
   const wasSet=!$("view-settings").hidden;
   $("view-settings").hidden=v!=="settings";$("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v!=="open"&&v!=="all";
-  document.body.classList.toggle("on-set",v==="settings");
-  $("settings").setAttribute("aria-pressed",String(v==="settings"));
+  document.body.classList.toggle("on-set",v==="settings");document.querySelector(".top").scrollTop=0;
   for(const id of ["nav-matches","nav-open","nav-all"])$(id).removeAttribute("aria-current");
   if(v==="settings"){if(!wasSet){scrollTo(0,0);$("set-title").focus({preventScroll:true})}return}
+  backTo=v==="matches"?"#matches":"#"+v;if(wasSet){scrollTo(0,0);$("settings").focus({preventScroll:true})}
   $("nav-"+v).setAttribute("aria-current","page");
   if(v!=="matches"){if(mode!==v)limP=STEP;mode=v;renderFilters();renderPipe()}
 }
@@ -529,6 +530,8 @@ $("refresh").addEventListener("click",async()=>{if(!mcp)return;say("Refreshing�
   matches=rowsOf(a);pipe=rowsOf(b);acted={};for(const k in details)delete details[k];renderMatches();renderPipe();say("")}catch(e){say(errText(e))}});
 $("scan").addEventListener("click",()=>say("In the real app, this starts the agent: it searches job boards, LinkedIn job pages and saved companies, then adds new matches here. This demo uses example data."));
 $("settings").addEventListener("click",()=>{say("");location.hash="#settings"});
+$("set-close").addEventListener("click",()=>{location.hash=backTo});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("view-settings").hidden){e.preventDefault();location.hash=backTo}});
 addEventListener("hashchange",route);
 renderFilters();route();
 (async()=>{const b=$("install");let d=null,st="none";try{d=await window.claude?.use("desktop");if(d&&d.fs)return;if(d&&d.install)st=await d.install.state()}catch(e){}
