@@ -13,7 +13,7 @@
    PICTURE: the match cards themselves, score set big in lime like the 01-05 principle numbers.
    COLOUR and TYPE: #080808 ground, #CBCBCB text, lime #E0ED9D accent, lavender #B8A9F8; Inter 500 + Clash Display (Space Grotesk fallback).
    LAYOUT: title and actions, segmented tabs, one column of cards; pipeline as bordered columns. */
-:root{color-scheme:dark;--bg:#080808;--ink:#CBCBCB;--hi:#F4F4F4;--mut:#8F8F8F;--mid:#6F6F6F;--line:#1A1A1A;--line2:#262626;--lime:#E0ED9D;--lav:#B8A9F8;--dark:#080808;--deco:"Clash Display","Space Grotesk",Inter,sans-serif}
+:root{color-scheme:dark;--bg:#080808;--ink:#CBCBCB;--hi:#F4F4F4;--mut:#8F8F8F;--mid:#6F6F6F;--line:#1A1A1A;--line2:#262626;--lime:#E0ED9D;--lav:#B8A9F8;--top:#4ADE80;--good:#7FB2FF;--org:#F2C14E;--dark:#080808;--deco:"Clash Display","Space Grotesk",Inter,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -22,7 +22,7 @@ button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:
 a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;text-underline-offset:4px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,20px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.pdate{color:var(--mut,#9a9a9a)}.pdate.fresh,.pdate.fresh b{color:#E0ED9D}
+.pdate{color:var(--mut,#9a9a9a)}.pdate.fresh,.pdate.fresh b{color:var(--hi);font-weight:600}
 .demo{margin:16px 0 0;font-size:13px;color:var(--mut)}
 </style>
 </head>
@@ -83,8 +83,8 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
 .ring{position:relative;width:52px;height:52px}.ring svg{width:52px;height:52px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:4}.ring .trk{stroke:#222}.ring .val{stroke-linecap:round}
 .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:500;color:var(--hi);font-variant-numeric:tabular-nums}
-.fit{display:inline-block;font-size:11px;padding:2px 9px;border-radius:11px;color:var(--dark);background:var(--lime)}
-.fit.Partial{background:var(--lav)}.fit.Stretch{background:#3a3a3a;color:var(--ink)}
+.fit{display:inline-block;font-size:11px;padding:2px 9px;border-radius:11px;color:var(--dark);background:var(--good)}
+.fit{white-space:nowrap}.fit.Top{background:var(--top)}.fit.Partial{background:var(--org)}.fit.Stretch{background:#3a3a3a;color:var(--ink)}
 .co{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
 .ti{font-size:19px;line-height:1.3;color:var(--hi);margin:2px 0 6px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);font-weight:400}
@@ -127,6 +127,8 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
 
 .tip{font-size:15px;color:var(--mut);font-weight:400;margin-bottom:72px}.tip b{color:var(--lime);font-weight:500}
 
+.more{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:1px dashed var(--line2);border-radius:18px;background:transparent;color:var(--ink);font-weight:500;font-size:15px}.more:hover{border-color:var(--mid);color:var(--hi)}.more span{color:var(--mut);font-weight:400;font-size:13px}
+.totop{position:fixed;right:24px;bottom:24px;width:48px;height:48px;border-radius:24px;border:1px solid var(--line2);background:#141414;color:var(--hi);font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:20}.totop:hover{border-color:var(--lime);color:var(--lime)}
 </style>
 <main class="wrap" id="view-pipeline" hidden>
   <div class="goal">
@@ -145,9 +147,9 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
 const today=new Date(),ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const ago=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ymd(d)};
 const inbox=[
- {url:"demo-1",Companies:"Quillstack","Company type":"B2B SaaS, AI","Job title":"Product Designer, AI Workflows","Match score":88,Fit:"Good",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: mid-level role on AI features for teams, research-led discovery, prototyping with AI tools.<br />Gap: prefers experience with analytics dashboards.",Status:"New match"},
- {url:"demo-2",Companies:"Brightharbor Health","Company type":"healthtech","Job title":"UX Designer (m/f/d)","Match score":82,Fit:"Good",Location:"Remote",Language:"EN","date:Found on:start":ago(0),"Docs needed":"[\"CV\"]","Fit notes":"Why: booking and patient flows, accessibility built in, usability testing in the role.<br />Gap: native mobile work is a plus.",Status:"New match"},
- {url:"demo-3",Companies:"Ledgerline","Company type":"fintech","Job title":"Product Designer, Onboarding","Match score":80,Fit:"Good",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\",\"Form questions\"]","Fit notes":"Why: complex onboarding journeys, interviews and usability tests, close collaboration with engineering.<br />Gap: fintech experience preferred.",Status:"New match"},
+ {url:"demo-1",Companies:"Quillstack","Company type":"B2B SaaS, AI","Job title":"Product Designer, AI Workflows","Match score":88,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: mid-level role on AI features for teams, research-led discovery, prototyping with AI tools.<br />Gap: prefers experience with analytics dashboards.",Status:"New match"},
+ {url:"demo-2",Companies:"Brightharbor Health","Company type":"healthtech","Job title":"UX Designer (m/f/d)","Match score":82,Fit:"Top match",Location:"Remote",Language:"EN","date:Found on:start":ago(0),"Docs needed":"[\"CV\"]","Fit notes":"Why: booking and patient flows, accessibility built in, usability testing in the role.<br />Gap: native mobile work is a plus.",Status:"New match"},
+ {url:"demo-3",Companies:"Ledgerline","Company type":"fintech","Job title":"Product Designer, Onboarding","Match score":80,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\",\"Form questions\"]","Fit notes":"Why: complex onboarding journeys, interviews and usability tests, close collaboration with engineering.<br />Gap: fintech experience preferred.",Status:"New match"},
  {url:"demo-4",Companies:"Kestrel Boards","Company type":"B2B SaaS","Job title":"Product Designer","Match score":76,Fit:"Good",Location:"Hybrid",Language:"DE","date:Posted on:start":ago(4),"date:Found on:start":ago(1),"date:Deadline:start":ago(-9),"Docs needed":"[\"CV\",\"Anschreiben\"]","Fit notes":"Why: software for executive teams, structured workflows, German and English.<br />Gap: design system ownership expected.",Status:"New match"},
  {url:"demo-5",Companies:"Tideworks Energy","Company type":"climate","Job title":"Product Designer (AI x Energy)","Match score":72,Fit:"Good",Location:"On-site",Language:"EN","date:Found on:start":ago(0),"Fit notes":"Why: AI product for professionals, fast prototyping, small product team. Watchlist.<br />Gap: on-site in Berlin four days a week.",Status:"New match"},
  {url:"demo-6",Companies:"Nordpath Mobility","Company type":"mobility, internal tools","Job title":"UX Designer, Operations Tools","Match score":68,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(8),"date:Found on:start":ago(0),"Docs needed":"[\"CV\"]","Fit notes":"Why: internal tools with complex workflows, workshops with operations teams.<br />Gap: focus on data-heavy interfaces.",Status:"New match"},
@@ -155,7 +157,7 @@ const inbox=[
  {url:"demo-8",Companies:"Orbitly","Company type":"B2B SaaS","Job title":"Senior Product Designer","Match score":54,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(11),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: B2B collaboration tool, research with business users.<br />Gap: Senior level.",Status:"New match"}
 ];
 const tracker=[
- {url:"demo-11",Companies:"Fernlake","Company type":"B2B SaaS","Job title":"Product Designer, Platform","Match score":84,Fit:"Good",Location:"Hybrid",Status:"1st round interviewing","date:Application date:start":ago(9),"date:Posted on:start":ago(16)},
+ {url:"demo-11",Companies:"Fernlake","Company type":"B2B SaaS","Job title":"Product Designer, Platform","Match score":84,Fit:"Top match",Location:"Hybrid",Status:"1st round interviewing","date:Application date:start":ago(9),"date:Posted on:start":ago(16)},
  {url:"demo-12",Companies:"Copperleaf Insurance","Company type":"insurtech","Job title":"UX Designer","Match score":71,Fit:"Good",Location:"Remote",Status:"Applied","date:Application date:start":ago(2),"date:Posted on:start":ago(6)},
  {url:"demo-13",Companies:"Halden Analytics","Company type":"AI, B2B","Job title":"Product Designer, AI Insights","Match score":79,Fit:"Good",Location:"Hybrid",Status:"Ready to send"},
  {url:"demo-14",Companies:"Pinewood Learning","Company type":"edtech","Job title":"Product Designer","Match score":66,Fit:"Partial",Location:"Remote",Status:"To tailor"},
@@ -194,7 +196,8 @@ const clean=s=>String(s??"").replace(/<br\s*\/?>/gi,"\n").replace(/\[([^\]]*)\]\
 const keep=s=>String(s??"").replace(/<br\s*\/?>/gi," ").replace(/\\([*_#\[\]()`~>-])/g,"$1");
 const esc=s=>clean(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
-let mcp=null,matches=[],pipe=[],filter="All",pfilter="All",acted={};
+let mcp=null,matches=[],pipe=[],filter="All",pfilter="All",acted={},limM=20,limP=20;const STEP=20;
+const moreBtn=(left,k)=>left>0?`<button class="more" data-more="${k}">Show ${Math.min(STEP,left)} more <span>${left} left</span></button>`:"";
 const details={};
 
 function say(t){const m=$("msg");if(!t){m.hidden=true;return}m.hidden=false;m.textContent=t}
@@ -275,10 +278,10 @@ function showNone(box,url){box.textContent="";const p=document.createElement("p"
 
 /* ---------- views ---------- */
 function chips(id,opts,cur){$(id).innerHTML=opts.map(o=>`<button class="chip" data-f="${o}" aria-pressed="${o===cur}">${o}</button>`).join("")}
-function renderFilters(){chips("filters",["All","Good","Partial","Stretch","Remote","Hybrid","On-site"],filter);chips("pfilters",["All",...(mode==="open"?STAGES.slice(0,5):STAGES).map(s=>s[0])],mode==="open"?pfilter:afilter)}
+function renderFilters(){chips("filters",["All","Top match","Good","Partial","Stretch","Remote","Hybrid","On-site"],filter);chips("pfilters",["All",...(mode==="open"?STAGES.slice(0,5):STAGES).map(s=>s[0])],mode==="open"?pfilter:afilter)}
 function ring(sc,fit){
   const n=Number(sc),has=sc!==null&&sc!==undefined&&sc!==""&&!isNaN(n),v=has?Math.max(0,Math.min(100,n)):0;
-  const C=2*Math.PI*21,col=fit==="Partial"?"var(--lav)":fit==="Stretch"?"#8a8a8a":"var(--lime)";
+  const C=2*Math.PI*21,col=fit==="Top match"?"var(--top)":fit==="Partial"?"var(--org)":fit==="Stretch"?"#8a8a8a":"var(--good)";
   return `<div class="ring" role="img" aria-label="${has?`Match ${v} percent${fit?", "+esc(fit)+" fit":""}`:"No score yet"}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" class="trk"/>${has?`<circle cx="25" cy="25" r="21" class="val" style="stroke:${col}" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg><span>${has?esc(v):"–"}</span></div>${has&&fit?`<span class="fit ${esc(fit)}">${esc(fit)}</span>`:""}`;
 }
 function detBtn(){return `<button class="btn sm" data-det aria-expanded="false">Details</button>`}
@@ -289,7 +292,7 @@ function renderMatches(){
   $("subline").textContent=matches.length?`${open} waiting for you${last?" · newest found "+fmtDate(last):""}`:"No new matches right now. The scout runs every morning at 6:44.";
   const list=matches.filter(r=>filter==="All"||r.Fit===filter||r.Location===filter);
   if(!list.length){$("slips").innerHTML=`<p class="empty">${matches.length?"Nothing in this filter.":"All caught up. New matches arrive after the next scan."}</p>`;return}
-  $("slips").innerHTML=list.map(r=>{
+  $("slips").innerHTML=list.slice(0,limM).map(r=>{
     const a=acted[r.url],link=safeUrl(r["Link to job"]),dl=r["date:Deadline:start"];
     let docs=r["Docs needed"];try{if(typeof docs==="string")docs=JSON.parse(docs)}catch(e){docs=[docs]}
     return `<article class="item${a?" done":""}" data-u="${esc(r.url)}"><div class="main">
@@ -303,7 +306,7 @@ function renderMatches(){
       <div class="act">${a?`<span class="state">${a==="To tailor"?"Added to tracker":"Skipped"}</span><button class="btn sm" data-act="New match">Undo</button>`:
         `<button class="btn pri" data-act="To tailor">Apply</button><button class="btn" data-act="Skipped">Skip</button>`}
         ${detBtn()}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Posting</a>`:""}</div>
-    </div><div class="det" hidden></div></article>`}).join("");
+    </div><div class="det" hidden></div></article>`}).join("")+moreBtn(list.length-limM,"m");
 }
 function stageOf(st){return STAGES.find(s=>s[1].includes(st))||["",[],""]}
 function renderPipe(){
@@ -320,14 +323,14 @@ function renderPipe(){
   const byDate=(a,b)=>String(b["date:Application date:start"]||"").localeCompare(String(a["date:Application date:start"]||""));
   const rows=base.filter(r=>f==="All"||stageOf(r.Status)[0]===f).sort(mode==="open"?((a,b)=>order(a)-order(b)||byDate(a,b)):byDate);
   if(!rows.length){$("plist").innerHTML=`<p class="empty">${base.length?"Nothing in this stage.":"Nothing here yet."}</p>`;return}
-  $("plist").innerHTML=rows.map(r=>{const l=safeUrl(r["Link to job"]),sg=stageOf(r.Status),ad=r["date:Application date:start"],closed=!OPEN.includes(r.Status);
+  $("plist").innerHTML=rows.slice(0,limP).map(r=>{const l=safeUrl(r["Link to job"]),sg=stageOf(r.Status),ad=r["date:Application date:start"],closed=!OPEN.includes(r.Status);
     const sc=r["Match score"];
     return `<article class="item prow${closed?" closed":""}" data-u="${esc(r.url)}"><div class="main">
       <div class="sc">${ring(sc,r.Fit)}</div>
       <div><div class="co">${esc(r.Companies)}</div><h2 class="ti">${esc(r["Job title"])}</h2>
         <div class="meta"><label class="stw"><span class="vh">Status for ${esc(r.Companies)}</span><select class="st sel ${sg[2]}" data-status>${ALL_ST.map(o=>`<option${o===r.Status?" selected":""}>${o}</option>`).join("")}</select></label>${ad?`<span>Applied ${esc(fmtDate(ad))}</span>`:""}${r["date:Posted on:start"]?`<span>Posted ${esc(fmtDate(r["date:Posted on:start"]))}</span>`:""}</div></div>
       <div class="act">${detBtn()}${l?`<a href="${esc(l)}" target="_blank" rel="noopener">Posting</a>`:""}</div>
-    </div><div class="det" hidden></div></article>`}).join("");
+    </div><div class="det" hidden></div></article>`}).join("")+moreBtn(rows.length-limP,"p");
 }
 
 function route(){
@@ -335,7 +338,7 @@ function route(){
   $("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v==="matches";
   for(const id of ["nav-matches","nav-open","nav-all"])$(id).removeAttribute("aria-current");
   $("nav-"+v).setAttribute("aria-current","page");
-  if(v!=="matches"){mode=v;renderFilters();renderPipe()}
+  if(v!=="matches"){if(mode!==v)limP=STEP;mode=v;renderFilters();renderPipe()}
 }
 
 async function setStatus(url,status){
@@ -353,8 +356,8 @@ async function setStatus(url,status){
   }catch(e){acted[url]=prev;renderMatches();say("Couldn't update "+(clean(r.Companies)||"this job")+". "+errText(e))}
 }
 
-$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;renderFilters();renderMatches()});
-$("pfilters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;if(mode==="open")pfilter=b.dataset.f;else afilter=b.dataset.f;renderFilters();renderPipe()});
+$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;limM=STEP;renderFilters();renderMatches()});
+$("pfilters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;if(mode==="open")pfilter=b.dataset.f;else afilter=b.dataset.f;limP=STEP;renderFilters();renderPipe()});
 $("plist").addEventListener("change",async e=>{
   const sel=e.target.closest("[data-status]");if(!sel||!mcp)return;
   const url=sel.closest(".item").dataset.u,r=pipe.find(x=>x.url===url);if(!r)return;
@@ -370,6 +373,7 @@ $("plist").addEventListener("change",async e=>{
   catch(err){r.Status=prev;sel.value=prev;sel.classList.remove("saving");sel.disabled=false;say("Couldn't change the status of "+(clean(r.Companies)||"this job")+". "+errText(err))}
 });
 for(const id of ["slips","plist"])$(id).addEventListener("click",e=>{
+  const mb=e.target.closest("[data-more]");if(mb){const k=mb.dataset.more,first=(k==="m"?limM:limP);if(k==="m"){limM+=STEP;renderMatches()}else{limP+=STEP;renderPipe()}const next=$(id).querySelectorAll(".item")[first];if(next){const b=next.querySelector("button,select,a");if(b)b.focus({preventScroll:true})}return}
   const d=e.target.closest("[data-det]");if(d){if(mcp)toggleDetails(d);return}
   const b=e.target.closest("[data-act]");if(!b||!mcp)return;const u=b.closest(".item").dataset.u;
     setStatus(u,b.dataset.act)});
@@ -398,5 +402,7 @@ renderFilters();route();
 })();
 }
 </script>
+<button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
+<script>(()=>{const t=document.getElementById("totop");const on=()=>{t.hidden=scrollY<700};addEventListener("scroll",on,{passive:true});on();t.addEventListener("click",()=>{const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:0,behavior:rm?"auto":"smooth"});const f=document.querySelector(".tabs a[aria-current=page]");if(f)f.focus({preventScroll:true})})})();</script>
 </body>
 </html>
