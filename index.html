@@ -141,12 +141,155 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
   <p class="tip">Apply opens the posting and adds the job to your tracker as “To tailor”. Then type <b>/apply queue</b> in your CV + Linkedin + Portfolio project to get the tailored CVs.</p>
 </main>
 
+<style>
+.pill[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--dark)}
+.set-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 18px}
+.set-head h2{font-size:24px;color:var(--hi);outline:none}
+.set-head a{font-size:14px}
+.card{border:1px solid var(--line);border-radius:18px;background:#0d0d0d;padding:22px 24px 10px;margin-bottom:12px}
+.card h3{font-size:17px;color:var(--hi);font-weight:500;margin:0}
+.card .hint{font-size:14px;color:var(--mut);font-weight:400;margin:4px 0 8px}
+.fld{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 24px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
+.fld>.lb{font-size:14px;color:var(--ink);padding-top:10px}
+.fld>.lb small{display:block;color:var(--mut);font-weight:400;font-size:13px;margin-top:2px}
+.inp{min-height:44px;width:100%;max-width:420px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:#111;color:var(--hi);font:inherit;font-size:15px;font-weight:400;color-scheme:dark}
+.inp:focus-visible,.sw:focus-visible,.wrow input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.inp::placeholder{color:var(--mid)}
+select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%23999%27 fill=%27none%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.inp.num{width:76px;text-align:center;padding:0 8px}
+.inp.tm{width:130px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
+.tag{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 4px 0 12px;border-radius:18px;background:#1a1a1a;color:var(--hi);font-size:14px}
+.tag button{width:28px;height:28px;border-radius:14px;border:0;background:transparent;color:var(--mut);font-size:17px;line-height:1;display:grid;place-items:center}
+.tag button:hover{background:#2a2a2a;color:var(--hi)}
+.tags .none{color:var(--mut);font-size:14px;font-weight:400;padding:6px 0}
+.addrow{display:flex;gap:8px;margin-top:10px;max-width:420px}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:420px;min-height:40px}
+.swrow span{font-size:15px;font-weight:400}
+.sw{position:relative;width:48px;height:28px;border-radius:14px;border:1px solid var(--line2);background:#1a1a1a;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:9px;background:var(--mut);transition:transform .2s,background .2s}
+.sw[aria-checked=true]{background:var(--lime);border-color:var(--lime)}
+.sw[aria-checked=true]::after{transform:translateX(20px);background:var(--dark)}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;max-width:420px;padding:6px 0}
+.wrow label{font-size:14px;color:var(--ink);font-weight:400}
+.wrow output{font-variant-numeric:tabular-nums;color:var(--hi)}
+.wrow input{grid-column:1/-1;accent-color:var(--lime);width:100%;min-height:28px;margin:0}
+.total{font-size:14px;color:var(--mut);font-weight:400;margin:6px 0 0}.total b{color:var(--lime);font-weight:500}.total.off b{color:var(--org)}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:620px}
+.tier{border:1px solid var(--line2);border-radius:14px;padding:12px;display:grid;gap:10px;justify-items:start;font-size:14px;color:var(--mut);font-weight:400}
+.tier label{display:flex;align-items:center;gap:8px}
+.tier .inp.num{min-height:38px;width:64px}
+.tier b{color:var(--hi);font-weight:500;min-height:38px;display:inline-flex;align-items:center}
+.warn{color:var(--org);font-size:14px;font-weight:400;margin:10px 0 0}
+.savebar{position:sticky;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 10px 10px 20px;border:1px solid var(--line2);border-radius:26px;background:rgba(20,20,20,.94);backdrop-filter:blur(8px);margin:20px 0 72px;z-index:10}
+.savebar p{margin:0;font-size:14px;color:var(--mut);font-weight:400}.savebar p.dirty{color:var(--hi)}.savebar p.ok{color:var(--lime)}
+.savebar div{display:flex;gap:8px}
+.btn:disabled{opacity:.4;cursor:default}.btn.pri:disabled{background:transparent;color:var(--ink);border-color:var(--line2)}
+body.on-set:has(#savebar:not([hidden])) .totop{bottom:96px}
+@media(max-width:760px){.fld{grid-template-columns:1fr}.fld>.lb{padding-top:0}.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px 18px 6px}}
+</style>
+<main class="wrap" id="view-settings" hidden>
+  <div class="set-head">
+    <h2 id="set-title" tabindex="-1">Settings</h2>
+    <a href="#matches">← Back to matches</a>
+  </div>
+  <form id="setform" novalidate>
+    <section class="card" aria-labelledby="s-profile">
+      <h3 id="s-profile">Profile</h3>
+      <p class="hint">What the scout looks for. It compares every posting with this.</p>
+      <div class="fld"><div class="lb">Target roles<small>Job titles to search for</small></div>
+        <div><div class="tags" data-list="roles"></div>
+        <div class="addrow"><input class="inp" data-add="roles" placeholder="Add a role, e.g. Interaction Designer" aria-label="Add a target role"><button type="button" class="btn sm" data-addbtn="roles">Add</button></div></div></div>
+      <div class="fld"><label class="lb" for="f-level">Seniority</label>
+        <div><select class="inp" id="f-level" data-bind="level"><option>Junior</option><option>Mid-level</option><option>Mid to senior</option><option>Senior</option></select></div></div>
+      <div class="fld"><label class="lb" for="f-city">Based in</label>
+        <div><input class="inp" id="f-city" data-bind="city" autocomplete="off"></div></div>
+      <div class="fld"><div class="lb" id="l-setup">Work setup</div>
+        <div class="tags" role="group" aria-labelledby="l-setup" data-multi="setup" data-opts="Remote,Hybrid,On-site"></div></div>
+      <div class="fld"><div class="lb" id="l-langs">Posting languages<small>Postings in other languages are skipped</small></div>
+        <div class="tags" role="group" aria-labelledby="l-langs" data-multi="langs" data-opts="English,German"></div></div>
+      <div class="fld"><label class="lb" for="f-port">Portfolio link<small>Added to applications</small></label>
+        <div><input class="inp" id="f-port" type="url" data-bind="portfolio" placeholder="https://your-portfolio.com" autocomplete="off"></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="s-score">
+      <h3 id="s-score">Scoring rubric</h3>
+      <p class="hint">How much each part counts towards the match score.</p>
+      <div class="fld"><div class="lb">Weights<small>Should add up to 100</small></div>
+        <div><div id="weights"></div><p class="total" id="wtotal" aria-live="polite"></p></div></div>
+      <div class="fld"><div class="lb">Match tiers<small>Lowest score for each label</small></div>
+        <div><div class="tiers">
+          <div class="tier"><span class="fit Top">Top match</span><label>from <input class="inp num" type="number" min="1" max="100" data-tier="top" aria-label="Top match from score"></label></div>
+          <div class="tier"><span class="fit">Good</span><label>from <input class="inp num" type="number" min="1" max="100" data-tier="good" aria-label="Good from score"></label></div>
+          <div class="tier"><span class="fit Partial">Partial</span><label>from <input class="inp num" type="number" min="1" max="100" data-tier="partial" aria-label="Partial from score"></label></div>
+          <div class="tier"><span class="fit Stretch">Stretch</span><span>below <b id="stretch-b"></b></span></div>
+        </div><p class="warn" id="tierwarn" hidden>Each tier needs a lower score than the one above it.</p></div></div>
+      <div class="fld"><label class="lb" for="f-hide">Hide matches below</label>
+        <div><select class="inp" id="f-hide" data-bind="hide"><option value="0">Show everything</option><option value="40">40</option><option value="50">50</option><option value="60">60</option><option value="70">70</option></select></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="s-watch">
+      <h3 id="s-watch">Companies to watch</h3>
+      <p class="hint">The scout checks these career pages on every scan, even when nothing shows up on job boards.</p>
+      <div class="fld"><div class="lb">Watchlist</div>
+        <div><div class="tags" data-list="watch"></div>
+        <div class="addrow"><input class="inp" data-add="watch" placeholder="Add a company" aria-label="Add a company to watch"><button type="button" class="btn sm" data-addbtn="watch">Add</button></div></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="s-never">
+      <h3 id="s-never">Never show me</h3>
+      <p class="hint">Postings that match anything here are dropped before scoring.</p>
+      <div class="fld"><div class="lb">Companies</div>
+        <div><div class="tags" data-list="blockCo"></div>
+        <div class="addrow"><input class="inp" data-add="blockCo" placeholder="Add a company" aria-label="Add a company to never show"><button type="button" class="btn sm" data-addbtn="blockCo">Add</button></div></div></div>
+      <div class="fld"><div class="lb">Words in job titles</div>
+        <div><div class="tags" data-list="blockKw"></div>
+        <div class="addrow"><input class="inp" data-add="blockKw" placeholder="Add a word, e.g. Intern" aria-label="Add a job title word to never show"><button type="button" class="btn sm" data-addbtn="blockKw">Add</button></div></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="s-sched">
+      <h3 id="s-sched">Schedule and sources</h3>
+      <p class="hint">When the scout runs and where it looks.</p>
+      <div class="fld"><label class="lb" for="f-time">Daily scan at</label>
+        <div><input class="inp tm" id="f-time" type="time" data-bind="time"></div></div>
+      <div class="fld"><div class="lb" id="l-days">On these days</div>
+        <div class="tags" role="group" aria-labelledby="l-days" data-multi="days" data-opts="Mon,Tue,Wed,Thu,Fri,Sat,Sun"></div></div>
+      <div class="fld"><div class="lb">Sources</div><div id="sources"></div></div>
+      <div class="fld"><div class="lb">Notifications</div>
+        <div class="swrow"><span id="l-notify">Tell me when a new Top match arrives</span><button type="button" class="sw" role="switch" data-sw="notify" aria-labelledby="l-notify"></button></div></div>
+    </section>
+
+    <div class="savebar" id="savebar" hidden>
+      <p id="savemsg" aria-live="polite">All changes saved</p>
+      <div><button type="button" class="btn sm" id="discard" disabled>Discard</button><button type="submit" class="btn sm pri" id="save" disabled>Save changes</button></div>
+    </div>
+  </form>
+</main>
+
 <script>
 /* Demo data and a stand-in for the Notion connection. Everything is example data and lives only in this page. */
 (function(){
 const today=new Date(),ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const ago=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ymd(d)};
 const inbox=[
+ {url:"demo-20",Companies:"Lumenfield","Company type":"B2B SaaS, AI","Job title":"Product Designer, AI Assistant","Match score":96,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(0),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: end-to-end design of an AI assistant for teams, research-led, rapid prototyping with AI tools.<br />Gap: none major; a short case study on AI work would help.",Status:"New match"},
+ {url:"demo-21",Companies:"Careloop","Company type":"healthtech","Job title":"Product Designer, Patient Experience","Match score":93,Fit:"Top match",Location:"Remote",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: patient check-in and booking flows, accessibility first, testing with patients and clinic staff.<br />Gap: healthcare compliance knowledge is a plus.",Status:"New match"},
+ {url:"demo-22",Companies:"Northvault","Company type":"fintech","Job title":"Product Designer, Customer Journeys","Match score":91,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(2),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: onboarding and account flows, interviews and testing every sprint, small cross-functional team.<br />Gap: some fintech domain knowledge expected.",Status:"New match"},
+ {url:"demo-23",Companies:"Driftwood Labs","Company type":"B2B SaaS, AI","Job title":"UX Designer, Conversational AI","Match score":86,Fit:"Top match",Location:"Remote",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: designing chat and agent experiences, prompt and flow prototyping, close work with ML engineers.<br />Gap: voice interface experience is a plus.",Status:"New match"},
+ {url:"demo-24",Companies:"Solace Clinics","Company type":"healthtech","Job title":"Product Designer, Booking","Match score":83,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(1),"Docs needed":"[\"CV\"]","Fit notes":"Why: appointment booking on web and mobile, accessibility audits, regular usability tests.<br />Gap: native iOS experience preferred.",Status:"New match"},
+ {url:"demo-25",Companies:"Grovepoint","Company type":"B2B SaaS","Job title":"Product Designer, Workflows","Match score":78,Fit:"Good",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(2),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: complex approval workflows for business users, research with admins, design system contributions.<br />Gap: German needed for customer interviews.",Status:"New match"},
+ {url:"demo-26",Companies:"Verdant Grid","Company type":"climate","Job title":"Product Designer, Energy Apps","Match score":75,Fit:"Good",Location:"Remote",Language:"EN","date:Posted on:start":ago(4),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: consumer energy app, data made simple, small product team with fast cycles.<br />Gap: data visualisation depth expected.",Status:"New match"},
+ {url:"demo-27",Companies:"Clearpay Studio","Company type":"fintech","Job title":"UX Designer, Payments","Match score":74,Fit:"Good",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(5),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Anschreiben\"]","Fit notes":"Why: checkout and payment flows, A/B tests with product, clear microcopy.<br />Gap: payments regulation knowledge preferred.",Status:"New match"},
+ {url:"demo-28",Companies:"Atlasmint","Company type":"B2B SaaS","Job title":"Product Designer, Admin Console","Match score":71,Fit:"Good",Location:"On-site",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(2),"Docs needed":"[\"CV\"]","Fit notes":"Why: settings and permissions design, research with IT admins, close engineering pairing.<br />Gap: on-site in Berlin five days a week.",Status:"New match"},
+ {url:"demo-29",Companies:"Harborlight","Company type":"B2B SaaS, AI","Job title":"Product Designer, Search","Match score":69,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(6),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: AI search for knowledge teams, prototyping ranking ideas, user interviews.<br />Gap: strong data and metrics focus.",Status:"New match"},
+ {url:"demo-30",Companies:"Bloomwell","Company type":"healthtech","Job title":"UX Designer, Mental Health App","Match score":67,Fit:"Partial",Location:"Remote",Language:"EN","date:Posted on:start":ago(2),"date:Found on:start":ago(1),"Docs needed":"[\"CV\"]","Fit notes":"Why: sensitive user journeys, research with patients, accessibility built in.<br />Gap: clinical research experience preferred.",Status:"New match"},
+ {url:"demo-31",Companies:"Coinharbor","Company type":"fintech","Job title":"Product Designer, Trading","Match score":64,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(7),"date:Found on:start":ago(2),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: complex dashboards, power-user workflows, tight collaboration with engineering.<br />Gap: trading domain experience expected.",Status:"New match"},
+ {url:"demo-32",Companies:"Sunfield Systems","Company type":"climate","Job title":"UX Designer, Field Service","Match score":62,Fit:"Partial",Location:"On-site",Language:"EN","date:Posted on:start":ago(4),"date:Found on:start":ago(1),"Fit notes":"Why: tools for technicians in the field, contextual research, mobile-first.<br />Gap: on-site four days, travel to sites.",Status:"New match"},
+ {url:"demo-33",Companies:"Paperkite","Company type":"B2C","Job title":"Product Designer, Mobile","Match score":59,Fit:"Partial",Location:"Remote",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(2),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: consumer mobile app, quick experiments, remote within the EU.<br />Gap: growth metrics focus.",Status:"New match"},
+ {url:"demo-34",Companies:"Wavecrest","Company type":"B2B SaaS","Job title":"UX/UI Designer, Marketing Tools","Match score":57,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(9),"date:Found on:start":ago(1),"Docs needed":"[\"CV\"]","Fit notes":"Why: campaign builder UI, visual design craft, close work with marketing.<br />Gap: heavier on visual than UX research.",Status:"New match"},
+ {url:"demo-35",Companies:"Ironbark","Company type":"B2B SaaS","Job title":"Lead Product Designer","Match score":52,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(10),"date:Found on:start":ago(2),"Docs needed":"[\"CV\",\"Portfolio link\",\"Form questions\"]","Fit notes":"Why: B2B platform, research culture, design leadership.<br />Gap: Lead level with people management.",Status:"New match"},
+ {url:"demo-36",Companies:"Quarry & Co","Company type":"B2C","Job title":"Visual Designer, Brand","Match score":47,Fit:"Stretch",Location:"On-site",Language:"EN","date:Posted on:start":ago(5),"date:Found on:start":ago(2),"Fit notes":"Why: brand and campaign visuals, small creative team.<br />Gap: mostly brand work, little product UX.",Status:"New match"},
+ {url:"demo-37",Companies:"Helix Robotics","Company type":"B2B SaaS","Job title":"Principal Product Designer","Match score":42,Fit:"Stretch",Location:"On-site",Language:"EN","date:Posted on:start":ago(12),"date:Found on:start":ago(2),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: industrial robotics software, hard problems, hands-on research on site.<br />Gap: Principal level and robotics background expected.",Status:"New match"},
  {url:"demo-1",Companies:"Quillstack","Company type":"B2B SaaS, AI","Job title":"Product Designer, AI Workflows","Match score":88,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: mid-level role on AI features for teams, research-led discovery, prototyping with AI tools.<br />Gap: prefers experience with analytics dashboards.",Status:"New match"},
  {url:"demo-2",Companies:"Brightharbor Health","Company type":"healthtech","Job title":"UX Designer (m/f/d)","Match score":82,Fit:"Top match",Location:"Remote",Language:"EN","date:Found on:start":ago(0),"Docs needed":"[\"CV\"]","Fit notes":"Why: booking and patient flows, accessibility built in, usability testing in the role.<br />Gap: native mobile work is a plus.",Status:"New match"},
  {url:"demo-3",Companies:"Ledgerline","Company type":"fintech","Job title":"Product Designer, Onboarding","Match score":80,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\",\"Form questions\"]","Fit notes":"Why: complex onboarding journeys, interviews and usability tests, close collaboration with engineering.<br />Gap: fintech experience preferred.",Status:"New match"},
@@ -334,9 +477,13 @@ function renderPipe(){
 }
 
 function route(){
-  const h=location.hash,v=h==="#open"||h==="#pipeline"?"open":h==="#all"?"all":"matches";
-  $("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v==="matches";
+  const h=location.hash,v=h==="#settings"?"settings":h==="#open"||h==="#pipeline"?"open":h==="#all"?"all":"matches";
+  const wasSet=!$("view-settings").hidden;
+  $("view-settings").hidden=v!=="settings";$("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v!=="open"&&v!=="all";
+  document.body.classList.toggle("on-set",v==="settings");
+  $("settings").setAttribute("aria-pressed",String(v==="settings"));
   for(const id of ["nav-matches","nav-open","nav-all"])$(id).removeAttribute("aria-current");
+  if(v==="settings"){if(!wasSet){scrollTo(0,0);$("set-title").focus({preventScroll:true})}return}
   $("nav-"+v).setAttribute("aria-current","page");
   if(v!=="matches"){if(mode!==v)limP=STEP;mode=v;renderFilters();renderPipe()}
 }
@@ -381,7 +528,7 @@ $("refresh").addEventListener("click",async()=>{if(!mcp)return;say("Refreshing�
   const [a,b]=await Promise.all([mcp.callTool("Notion","notion-query-data-sources",qMatches,{cache:{refresh:true}}),mcp.callTool("Notion","notion-query-data-sources",qPipe,{cache:{refresh:true}})]);
   matches=rowsOf(a);pipe=rowsOf(b);acted={};for(const k in details)delete details[k];renderMatches();renderPipe();say("")}catch(e){say(errText(e))}});
 $("scan").addEventListener("click",()=>say("In the real app, this starts the agent: it searches job boards, LinkedIn job pages and saved companies, then adds new matches here. This demo uses example data."));
-$("settings").addEventListener("click",()=>say("In the real app, this opens the agent's settings: my profile, the scoring rubric, the companies to watch and a never-show-me list."));
+$("settings").addEventListener("click",()=>{say("");location.hash="#settings"});
 addEventListener("hashchange",route);
 renderFilters();route();
 (async()=>{const b=$("install");let d=null,st="none";try{d=await window.claude?.use("desktop");if(d&&d.fs)return;if(d&&d.install)st=await d.install.state()}catch(e){}
@@ -401,6 +548,68 @@ renderFilters();route();
   window.__w2=mcp.watchTool("Notion","notion-query-data-sources",qPipe,onP,{refetchInterval:900000});
 })();
 }
+</script>
+<script>
+/* Settings page: example values, kept in memory only. */
+(()=>{
+const $=id=>document.getElementById(id),form=$("setform");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEF={roles:["Product Designer","UX Designer","UI/UX Designer"],level:"Mid-level",city:"Berlin, Germany",setup:["Remote","Hybrid"],langs:["English","German"],portfolio:"",
+  weights:[["Role and seniority",30],["Skills and methods",25],["Domain",15],["Location and setup",15],["Language",10],["Company signals",5]],
+  tiers:{top:80,good:70,partial:50},hide:"0",
+  watch:["Lumenfield","Careloop","Northvault","Grovepoint","Quillstack"],
+  blockCo:["Gridlock Media","Fastlane Ads"],blockKw:["Intern","Werkstudent","Freelance"],
+  time:"06:44",days:["Mon","Tue","Wed","Thu","Fri"],
+  src:[["Job boards",true],["LinkedIn job pages",true],["Company career pages",true],["Recruiter emails",false]],notify:true};
+let saved=JSON.stringify(DEF),s=JSON.parse(saved),hideT=0;
+const LABEL={roles:"role",watch:"company",blockCo:"company",blockKw:"word"};
+
+function renderList(k){const el=form.querySelector(`[data-list="${k}"]`);
+  el.innerHTML=s[k].length?s[k].map((v,i)=>`<span class="tag">${esc(v)}<button type="button" data-rm="${k}" data-i="${i}" aria-label="Remove ${esc(v)}">×</button></span>`).join(""):`<span class="none">Nothing added yet.</span>`}
+function renderMulti(k){const el=form.querySelector(`[data-multi="${k}"]`);
+  el.innerHTML=el.dataset.opts.split(",").map(o=>`<button type="button" class="chip" data-tog="${k}" data-v="${o}" aria-pressed="${s[k].includes(o)}">${o}</button>`).join("")}
+function renderAll(){
+  for(const k of ["roles","watch","blockCo","blockKw"])renderList(k);
+  for(const k of ["setup","langs","days"])renderMulti(k);
+  form.querySelectorAll("[data-bind]").forEach(el=>{el.value=s[el.dataset.bind]});
+  form.querySelectorAll("[data-tier]").forEach(el=>{el.value=s.tiers[el.dataset.tier]});
+  $("weights").innerHTML=s.weights.map(([n,v],i)=>`<div class="wrow"><label for="w${i}">${n}</label><output for="w${i}" id="wo${i}">${v}</output><input type="range" min="0" max="50" step="5" value="${v}" data-w="${i}" id="w${i}"></div>`).join("");
+  $("sources").innerHTML=s.src.map(([n,on],i)=>`<div class="swrow"><span id="src${i}">${n}</span><button type="button" class="sw" role="switch" data-src="${i}" aria-checked="${on}" aria-labelledby="src${i}"></button></div>`).join("");
+  form.querySelector('[data-sw="notify"]').setAttribute("aria-checked",String(s.notify));
+  update()}
+function update(msg){
+  const t=s.weights.reduce((a,[,v])=>a+v,0);
+  $("wtotal").className="total"+(t===100?"":" off");
+  $("wtotal").innerHTML=t===100?`Total <b>100</b> of 100`:`Total <b>${t}</b> of 100. The scout scales the weights to 100 when it scores.`;
+  const {top,good,partial}=s.tiers;$("stretch-b").textContent=partial;
+  $("tierwarn").hidden=top>good&&good>partial&&partial>0;
+  const dirty=JSON.stringify(s)!==saved,m=$("savemsg");
+  $("save").disabled=!dirty;$("discard").disabled=!dirty;
+  m.className=msg?"ok":dirty?"dirty":"";m.textContent=msg||(dirty?"You have unsaved changes":"All changes saved");
+  clearTimeout(hideT);$("savebar").hidden=!dirty&&!msg;if(msg&&!dirty)hideT=setTimeout(()=>{$("savebar").hidden=true},3500)}
+function add(k){const inp=form.querySelector(`[data-add="${k}"]`),v=inp.value.trim().replace(/\s+/g," ");if(!v)return;
+  if(s[k].some(x=>x.toLowerCase()===v.toLowerCase())){update(`“${v}” is already in the list`);$("savemsg").className="dirty";return}
+  s[k].push(v.slice(0,60));inp.value="";renderList(k);update()}
+
+form.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.addbtn){add(b.dataset.addbtn);form.querySelector(`[data-add="${b.dataset.addbtn}"]`).focus();return}
+  if(b.dataset.rm){const k=b.dataset.rm;s[k].splice(+b.dataset.i,1);renderList(k);update();form.querySelector(`[data-add="${k}"]`).focus();return}
+  if(b.dataset.tog){const k=b.dataset.tog,v=b.dataset.v,on=s[k].includes(v);
+    if(on&&s[k].length===1){update(`Keep at least one ${k==="days"?"day":"option"} selected`);$("savemsg").className="dirty";return}
+    s[k]=on?s[k].filter(x=>x!==v):[...s[k],v];b.setAttribute("aria-pressed",String(!on));update();return}
+  if(b.dataset.src){const i=+b.dataset.src;s.src[i][1]=!s.src[i][1];b.setAttribute("aria-checked",String(s.src[i][1]));update();return}
+  if(b.dataset.sw==="notify"){s.notify=!s.notify;b.setAttribute("aria-checked",String(s.notify));update();return}});
+form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.add){e.preventDefault();add(e.target.dataset.add)}});
+form.addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.bind){s[t.dataset.bind]=t.value;update()}
+  else if(t.dataset.tier){const n=parseInt(t.value,10);if(!isNaN(n)){s.tiers[t.dataset.tier]=Math.max(1,Math.min(100,n));update()}}
+  else if(t.dataset.w){const i=+t.dataset.w;s.weights[i][1]=+t.value;$("wo"+i).textContent=t.value;update()}});
+form.addEventListener("submit",e=>{e.preventDefault();
+  const {top,good,partial}=s.tiers;if(!(top>good&&good>partial)){update();form.querySelector('[data-tier="top"]').focus();return}
+  saved=JSON.stringify(s);update("Saved. The scout uses these settings from the next scan.")});
+$("discard").addEventListener("click",()=>{s=JSON.parse(saved);renderAll();update("Changes discarded")});
+renderAll();
+})();
 </script>
 <button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
 <script>(()=>{const t=document.getElementById("totop");const on=()=>{t.hidden=scrollY<700};addEventListener("scroll",on,{passive:true});on();t.addEventListener("click",()=>{const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:0,behavior:rm?"auto":"smooth"});const f=document.querySelector(".tabs a[aria-current=page]");if(f)f.focus({preventScroll:true})})})();</script>
