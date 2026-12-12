@@ -4,44 +4,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Job scout demo</title>
+<title>Truffle demo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: the feel of a designer portfolio, not a copy: dark, quiet, lime used sparingly.
    IDEA: a calm dark app with a faint lime glow; one star as the only ornament.
    PICTURE: the match cards themselves, score set big in lime like the 01-05 principle numbers.
-   COLOUR and TYPE: #080808 ground, #CBCBCB text, lime #E0ED9D accent, lavender #B8A9F8; Inter 500 + Clash Display (Space Grotesk fallback).
+   COLOUR and TYPE: Truffle palette, light: cream #F6EEE2 ground, #FFFBF4 cards, dark brown #3A2718 for actions only (var --lime kept as the action colour name; --dark is the text on actions), caramel #B07A3E ornament; fit colours muted: sage green, dusty pink, ochre, sand (tinted labels, coloured rings); Inter 500 + Clash Display (Space Grotesk fallback).
    LAYOUT: title and actions, segmented tabs, one column of cards; pipeline as bordered columns. */
-:root{color-scheme:dark;--bg:#080808;--ink:#CBCBCB;--hi:#F4F4F4;--mut:#8F8F8F;--mid:#6F6F6F;--line:#1A1A1A;--line2:#262626;--lime:#E0ED9D;--lav:#B8A9F8;--top:#4ADE80;--good:#7FB2FF;--org:#F2C14E;--dark:#080808;--deco:"Clash Display","Space Grotesk",Inter,sans-serif}
+:root{color-scheme:light;--bg:#F6EEE2;--card:#FFFBF4;--ink:#4A3627;--hi:#2B1D14;--mut:#7A6352;--mid:#A08A76;--line:#E3D2BC;--line2:#D6C2A8;--lime:#3A2718;--car:#B07A3E;--lav:#B8A9F8;--top:#5E7A52;--good:#B9827B;--org:#C9A15A;--dark:#F6EEE2;--deco:"Clash Display","Space Grotesk",Inter,sans-serif}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-weight:500;margin:0;text-wrap:balance}
 button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
-a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;text-underline-offset:4px}
+a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);text-underline-offset:4px;font-weight:500}a:hover{text-decoration-color:var(--lime)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,20px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pdate{color:var(--mut,#9a9a9a)}.pdate.fresh,.pdate.fresh b{color:var(--hi);font-weight:600}
+.demo{margin:16px 0 0;font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
 <style>
-.top{position:relative;overflow:hidden;overflow:clip;border-bottom:1px solid var(--line)}
-.top::before{content:"";position:absolute;inset:-40% -10% auto auto;width:520px;height:320px;background:radial-gradient(closest-side,rgba(224,237,157,.16),transparent);pointer-events:none}
+.top{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.top::before{content:"";position:absolute;inset:-40% -10% auto auto;width:520px;height:320px;background:radial-gradient(closest-side,rgba(217,160,102,.16),transparent);pointer-events:none}
 .bar1{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:26px 0 18px;position:relative}
 .ttl{font-size:clamp(26px,3.4vw,34px);line-height:1.15;color:var(--hi)}
-.ttl i{font-style:normal;color:var(--lime)}
+.ttl i{font-style:normal;color:var(--car)}
 .sub{font-size:15px;color:var(--mut);margin:6px 0 0;font-weight:400}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .pill{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:500;font-size:14px;display:inline-flex;align-items:center;text-decoration:none!important}
-.pill:hover{border-color:var(--mid)}
+.pill:hover{border-color:var(--mid)}.pill[aria-current=page]{background:var(--hi);border-color:var(--hi);color:var(--dark)}
 .pill.pri{background:var(--lime);border-color:var(--lime);color:var(--dark)}
 .tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:24px;margin-bottom:20px;position:relative}
 .tabs a{min-height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:19px;color:var(--ink);font-size:14px;text-decoration:none!important}
 .tabs a[aria-current=page]{background:var(--hi);color:var(--dark)}
-.tabs .n{margin-left:6px;color:var(--mut)}.tabs a[aria-current=page] .n{color:#555}
-.note{background:#121212;border:1px solid var(--line2);color:var(--ink);padding:12px 16px;border-radius:12px;margin:18px 0 0;font-size:15px}
+.tabs .n{margin-left:6px;color:var(--mut)}.tabs a[aria-current=page] .n{color:#D6C2A8}
+.note{background:#EADBC6;border:1px solid var(--line2);color:var(--ink);padding:12px 16px;border-radius:12px;margin:18px 0 0;font-size:15px}
 .note[hidden]{display:none}
 .vt{font-size:15px;color:var(--mut);font-weight:400;margin:28px 0 0}
 </style>
@@ -49,13 +50,13 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
   <div class="wrap">
     <div class="bar1">
       <div>
-        <h1 class="ttl" id="headline">Job scout <i aria-hidden="true">✦</i></h1>
+        <h1 class="ttl" id="headline">Truffle <i aria-hidden="true">✦</i></h1>
         <p class="sub" id="subline">Loading…</p>
       </div>
       <div class="acts">
-        <button class="pill pri" id="scan" title="Runs the daily scout now">Scan now</button>
+        <button class="pill pri" id="scan" title="Runs Truffle now">Scan now</button>
         <button class="pill" id="refresh">Refresh</button>
-        <button class="pill" id="settings">Settings</button>
+        <a class="pill" href="#settings" id="nav-settings">Settings</a>
         <button class="pill" id="install" hidden>Install as app</button>
       </div>
     </div>
@@ -66,7 +67,7 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
     </nav>
   </div>
 </header>
-<div class="wrap"><div class="note" id="msg" role="status" hidden></div></div>
+<div class="wrap"><p class="demo">Demo with example data. Nothing is saved; reload the page to start over.</p><div class="note" id="msg" role="status" hidden></div></div>
 
 <style>
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 8px}
@@ -74,36 +75,38 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
 .chip:hover{border-color:var(--mid)}
 .chip[aria-pressed=true]{background:var(--lime);color:var(--dark);border-color:var(--lime)}
 .list{display:grid;gap:10px;margin:18px 0 72px}
-.item{border:1px solid var(--line);border-radius:18px;background:#0d0d0d;transition:opacity .25s,border-color .2s}
+.item{border:1px solid var(--line);border-radius:18px;background:var(--card);transition:opacity .25s,border-color .2s}
 .item:hover{border-color:var(--line2)}
 .item.done{opacity:.45}
 .main{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:20px;align-items:center;padding:18px 22px}
 .sc{display:flex;flex-direction:column;align-items:center;gap:6px}
 .ring{position:relative;width:52px;height:52px}.ring svg{width:52px;height:52px;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:4}.ring .trk{stroke:#222}.ring .val{stroke-linecap:round}
+.ring circle{fill:none;stroke-width:4}.ring .trk{stroke:#EADBC6}.ring .val{stroke-linecap:round}
 .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:500;color:var(--hi);font-variant-numeric:tabular-nums}
-.fit{display:inline-block;font-size:11px;padding:2px 9px;border-radius:11px;color:var(--dark);background:var(--good)}
-.fit{white-space:nowrap}.fit.Top{background:var(--top)}.fit.Partial{background:var(--org)}.fit.Stretch{background:#3a3a3a;color:var(--ink)}
+.fit{display:inline-block;font-size:11px;padding:2px 9px;border-radius:11px;color:#7A4A44;background:#F1DEDA}
+.fit{white-space:nowrap}.fit.Top{background:#DCE6D0;color:#3F5A33}.fit.Partial{background:#F1E3C4;color:#6B5220}.fit.Stretch{background:#EDE4D8;color:#6B5A4C}
 .co{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
 .ti{font-size:19px;line-height:1.3;color:var(--hi);margin:2px 0 6px}
 .meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);font-weight:400}
 .meta b{color:var(--ink);font-weight:500}
 .why{margin:8px 0 0;white-space:pre-line;font-size:15px;font-weight:400;line-height:1.5;color:var(--ink)}
+.item{position:relative}.item .co{padding-right:96px}.lk{position:absolute;top:14px;right:18px;display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px;border-radius:16px;font-size:13px;font-weight:500;color:var(--mut);text-decoration:none}.lk:hover{color:var(--hi);background:#F3E9DB}.lk span[aria-hidden]{font-size:12px}
+.act{align-self:end}
 .act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:500}
 .btn:hover{border-color:var(--mid)}
 .btn.pri{background:var(--lime);border-color:var(--lime);color:var(--dark)}
 .btn.sm{min-height:40px;padding:0 14px;font-size:14px}
 .btn[aria-expanded=true]{border-color:var(--lime);color:var(--lime)}
-.state{color:var(--lime);font-size:14px}
-.st{display:inline-block;font-size:12px;padding:3px 10px;border-radius:11px;background:#1d1d1d;color:var(--ink)}
-.st.s-rej{background:transparent;border:1px solid #2a2a2a;color:var(--mut)}.st.s-pro{background:transparent;border:1px solid var(--line2)}.item.closed .ti{color:var(--ink)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.st.sel{appearance:none;-webkit-appearance:none;font:inherit;font-size:12px;min-height:32px;padding:0 26px 0 11px;border-radius:16px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%23999%27 fill=%27none%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.state{color:var(--hi);font-size:14px}
+.st{--dot:#B8A898;display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:3px 10px;border-radius:11px;background:var(--card);border:1px solid var(--line2);color:var(--ink)}.st:not(.sel)::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot);flex:none}
+.st.s-rej{--dot:#D6C2A8;background:transparent;border:1px dashed #D6C2A8;color:var(--mut)}.st.s-pro{background:transparent;border:1px solid var(--line2)}.item.closed .ti{color:var(--ink)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.st.sel{appearance:none;-webkit-appearance:none;font:inherit;font-size:12px;min-height:32px;padding:0 26px 0 26px;border-radius:16px;cursor:pointer;background-image:radial-gradient(circle,var(--dot) 0 4px,transparent 4.5px),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%23999%27 fill=%27none%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-repeat:no-repeat,no-repeat;background-position:left 8px center,right 10px center;background-size:10px 10px,auto;background-color:var(--card)}
 .st.sel:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-.st.sel option{background:#111;color:#eee}
+.st.sel option{background:#FFFBF4;color:#2B1D14}
 .st.sel.saving{opacity:.6}
-.st.s-tailor{background:var(--lime);color:var(--dark)}.st.s-ready{background:var(--lav);color:var(--dark)}.st.s-int{background:#2c2550;color:#d9d1ff}.st.s-offer{background:#e0ed9d;color:var(--dark)}
-.det{border-top:1px solid var(--line);padding:18px 22px 22px 106px;font-weight:400;font-size:15px;line-height:1.6;color:var(--ink)}
+.st.s-tailor{--dot:#C7B29A}.st.s-ready{--dot:#D9A585}.st.s-app{--dot:#B8854F}.st.s-int{--dot:#8FA77F}.st.s-offer{--dot:#5E7A52;background-color:#E6EDDD;border-color:#C9D6BC;color:#3F5A33}
+.det{background:#F3E9DB;border-radius:0 0 18px 18px;border-top:1px solid var(--line);padding:18px 22px 22px 106px;font-weight:400;font-size:15px;line-height:1.6;color:var(--ink)}
 .det[hidden]{display:none}
 .det h3{font-size:17px;color:var(--hi);font-weight:500;margin:0 0 6px}
 .det h4{font-size:15px;color:var(--hi);font-weight:500;margin:14px 0 4px}
@@ -121,17 +124,17 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
 <style>
 .goal{margin:28px 0 4px}
 .goal .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:8px;color:var(--mut)}
-.goal .lab b{color:var(--lime);font-family:var(--deco);font-size:28px;font-weight:400;margin-right:6px}
-.bar{height:10px;background:#161616;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:5px}
+.goal .lab b{color:var(--car);font-family:var(--deco);font-size:28px;font-weight:400;margin-right:6px}
+.bar{height:10px;background:#EADBC6;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--car);border-radius:5px}
 
-.tip{font-size:15px;color:var(--mut);font-weight:400;margin-bottom:72px}.tip b{color:var(--lime);font-weight:500}
+.tip{font-size:15px;color:var(--mut);font-weight:400;margin-bottom:72px}.tip b{color:var(--hi);font-weight:500}
 
 .more{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:1px dashed var(--line2);border-radius:18px;background:transparent;color:var(--ink);font-weight:500;font-size:15px}.more:hover{border-color:var(--mid);color:var(--hi)}.more span{color:var(--mut);font-weight:400;font-size:13px}
-.totop{position:fixed;right:24px;bottom:24px;width:48px;height:48px;border-radius:24px;border:1px solid var(--line2);background:#141414;color:var(--hi);font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.5);z-index:20}.totop:hover{border-color:var(--lime);color:var(--lime)}
+.totop{position:fixed;right:24px;bottom:24px;width:48px;height:48px;border-radius:24px;border:1px solid var(--line2);background:#FFFBF4;color:var(--hi);font-size:20px;box-shadow:0 6px 20px rgba(58,39,24,.18);z-index:20}.totop:hover{border-color:var(--hi)}
 </style>
 <main class="wrap" id="view-pipeline" hidden>
   <div class="goal">
-    <div class="lab"><span><b id="wk">0</b>applied this week</span><span>goal 10</span></div>
+    <div class="lab"><span><b id="wk">0</b>applied this week</span><span>goal <span id="goaln">10</span></span></div>
     <div class="bar"><i id="wkbar" style="width:0%"></i></div>
   </div>
   <p class="vt" id="ptitle"></p>
@@ -139,132 +142,94 @@ a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;
   <div class="list" id="plist"></div>
   <p class="tip">Apply opens the posting and adds the job to your tracker as “To tailor”. Then type <b>/apply queue</b> in your CV + Linkedin + Portfolio project to get the tailored CVs.</p>
 </main>
-
 <style>
-.set-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:28px 0 18px}
-.set-head h2{font-size:24px;color:var(--hi);outline:none}
-.set-head{margin-top:32px}
-body.on-set .tabs,body.on-set .acts,body.on-set #subline{display:none}
-body.on-set .bar1{padding-bottom:22px}
-.card{border:1px solid var(--line);border-radius:18px;background:#0d0d0d;padding:22px 24px 10px;margin-bottom:12px}
-.card h3{font-size:17px;color:var(--hi);font-weight:500;margin:0}
-.card .hint{font-size:14px;color:var(--mut);font-weight:400;margin:4px 0 8px}
-.fld{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 24px;align-items:start;padding:14px 0;border-top:1px solid var(--line)}
-.fld>.lb{font-size:14px;color:var(--ink);padding-top:10px}
-.fld>.lb small{display:block;color:var(--mut);font-weight:400;font-size:13px;margin-top:2px}
-.inp{min-height:44px;width:100%;max-width:420px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:#111;color:var(--hi);font:inherit;font-size:15px;font-weight:400;color-scheme:dark}
-.inp:focus-visible,.sw:focus-visible,.wrow input:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-.inp::placeholder{color:var(--mid)}
-select.inp{appearance:none;-webkit-appearance:none;padding-right:34px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%23999%27 fill=%27none%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
-.inp.num{width:76px;text-align:center;padding:0 8px}
-.inp.tm{width:130px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;padding-top:4px}
-.tag{display:inline-flex;align-items:center;gap:2px;min-height:36px;padding:0 4px 0 12px;border-radius:18px;background:#1a1a1a;color:var(--hi);font-size:14px}
-.tag button{width:28px;height:28px;border-radius:14px;border:0;background:transparent;color:var(--mut);font-size:17px;line-height:1;display:grid;place-items:center}
-.tag button:hover{background:#2a2a2a;color:var(--hi)}
-.tags .none{color:var(--mut);font-size:14px;font-weight:400;padding:6px 0}
-.addrow{display:flex;gap:8px;margin-top:10px;max-width:420px}
-.swrow{display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:420px;min-height:40px}
-.swrow span{font-size:15px;font-weight:400}
-.sw{position:relative;width:48px;height:28px;border-radius:14px;border:1px solid var(--line2);background:#1a1a1a;padding:0;flex:none}
-.sw::after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:9px;background:var(--mut);transition:transform .2s,background .2s}
-.sw[aria-checked=true]{background:var(--lime);border-color:var(--lime)}
-.sw[aria-checked=true]::after{transform:translateX(20px);background:var(--dark)}
-.wrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;max-width:420px;padding:6px 0}
-.wrow label{font-size:14px;color:var(--ink);font-weight:400}
-.wrow output{font-variant-numeric:tabular-nums;color:var(--hi)}
-.wrow input{grid-column:1/-1;accent-color:var(--lime);width:100%;min-height:28px;margin:0}
-.total{font-size:14px;color:var(--mut);font-weight:400;margin:6px 0 0}.total b{color:var(--lime);font-weight:500}.total.off b{color:var(--org)}
-.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:620px}
-.tier{border:1px solid var(--line2);border-radius:14px;padding:12px;display:grid;gap:10px;justify-items:start;font-size:14px;color:var(--mut);font-weight:400}
-.tier label{display:flex;align-items:center;gap:8px}
-.tier .inp.num{min-height:38px;width:64px}
-.tier b{color:var(--hi);font-weight:500;min-height:38px;display:inline-flex;align-items:center}
-.warn{color:var(--org);font-size:14px;font-weight:400;margin:10px 0 0}
-.savebar{position:sticky;bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 10px 10px 20px;border:1px solid var(--line2);border-radius:26px;background:rgba(20,20,20,.94);backdrop-filter:blur(8px);margin:20px 0 72px;z-index:10}
-.savebar p{margin:0;font-size:14px;color:var(--mut);font-weight:400}.savebar p.dirty{color:var(--hi)}.savebar p.ok{color:var(--lime)}
-.savebar div{display:flex;gap:8px}
-.btn:disabled{opacity:.4;cursor:default}.btn.pri:disabled{background:transparent;color:var(--ink);border-color:var(--line2)}
-body.on-set:has(#savebar:not([hidden])) .totop{bottom:96px}
-@media(max-width:760px){.fld{grid-template-columns:1fr}.fld>.lb{padding-top:0}.tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:18px 18px 6px}}
+.sv{margin:28px 0 96px;display:grid;gap:16px}
+.sv-intro{font-size:15px;color:var(--mut);font-weight:400;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.card h2{font-size:19px;color:var(--hi);margin:0 0 4px}
+.card .hint{font-size:14px;color:var(--mut);font-weight:400;margin:0 0 16px}
+.grp{margin:16px 0 0}.grp:first-of-type{margin-top:0}
+.grp>label,.grp>.gl{display:block;font-size:14px;color:var(--hi);margin:0 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 4px 0 12px;border-radius:17px;background:#F3E9DB;color:var(--ink);font-size:14px;font-weight:400}
+.tag button{width:26px;height:26px;border-radius:13px;border:0;background:transparent;color:var(--mut);font-size:15px;line-height:1}
+.tag button:hover{background:#EADBC6;color:var(--hi)}
+.add{display:inline-flex;gap:6px}
+.add input,.num input,.wl-add input,textarea{font:inherit;font-size:14px;font-weight:400;color:var(--hi);background:#FFFFFF;border:1px solid var(--line2);border-radius:12px;padding:0 12px;min-height:36px}
+.add input{width:200px}
+.add input:focus,.num input:focus,.wl-add input:focus,textarea:focus{outline:2px solid var(--lime);outline-offset:1px;border-color:transparent}
+.add button,.wl-add button,.save{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:500;font-size:14px}
+.add button:hover,.wl-add button:hover{border-color:var(--mid);color:var(--hi)}
+.save{background:var(--lime);border-color:var(--lime);color:var(--dark)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.num label{display:block;font-size:13px;color:var(--mut);margin-bottom:6px;font-weight:400}
+.num input{width:100%}
+.scale{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:16px 0 6px}
+.scale i{display:block;height:100%}
+.scale-lab{position:relative;height:18px;font-size:12px;color:var(--mut);font-weight:400}.scale-lab span{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%)}.scale-lab span:first-child{transform:none}.scale-lab span:last-child{transform:translateX(-100%)}
+.scale-key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:12px;color:var(--mut);font-weight:400}.scale-key span{display:inline-flex;align-items:center;gap:6px}.scale-key i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.row-end{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:16px}
+.err{font-size:13px;color:#9A3B2E;font-weight:400}
+textarea{width:100%;min-height:180px;padding:10px 12px;line-height:1.55;resize:vertical}
+.wl{display:grid;gap:0;margin:4px 0 0}
+.wl-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.wl-row:first-child{border-top:0}
+.wl-name{font-size:15px;color:var(--hi)}.wl-name a{font-size:13px;margin-left:8px;color:var(--mut);font-weight:400}
+.wl-row.off .wl-name{color:var(--mut)}
+.prio{min-height:30px;padding:0 12px;border-radius:15px;border:1px solid var(--line2);background:transparent;color:var(--mut);font-size:13px}
+.prio[aria-pressed=true]{background:#F3DFC2;border-color:#E6C9A0;color:#6B4520}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;border:0;background:#D6C2A8;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#FFFBF4;transition:left .15s}
+.sw[aria-checked=true]{background:var(--lime)}.sw[aria-checked=true]::after{left:21px}
+.wl-add{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.wl-add input{flex:1 1 180px}
+.wl-sum{font-size:13px;color:var(--mut);font-weight:400;margin:0 0 6px}
+@media(max-width:760px){.card{padding:18px}.add input{width:150px}}
 </style>
 <main class="wrap" id="view-settings" hidden>
-  <div class="set-head">
-    <h2 id="set-title" tabindex="-1">Settings</h2>
-    <button type="button" class="pill" id="set-close"><span aria-hidden="true">✕</span>&nbsp; Close settings</button>
+  <div class="sv" id="sv">
+    <p class="sv-intro">In the real app, changes save to Notion right away and Truffle uses them from its next run. In this demo they last until you reload.</p>
+    <section class="card" aria-labelledby="h-look">
+      <h2 id="h-look">What Truffle looks for</h2>
+      <p class="hint">Remove an item with ×, or type a new one and press Enter.</p>
+      <div id="look"></div>
+    </section>
+    <section class="card" aria-labelledby="h-watch">
+      <h2 id="h-watch">Companies to watch</h2>
+      <p class="hint">Truffle checks these careers pages every morning, high priority first.</p>
+      <p class="wl-sum" id="wl-sum"></p>
+      <div class="wl" id="wl"></div>
+      <form class="wl-add" id="wl-add"><input id="wl-name" placeholder="Company name" aria-label="Company name" autocomplete="off"><input id="wl-url" placeholder="Careers page (optional)" aria-label="Careers page link, optional" autocomplete="off"><button type="submit">Add company</button><span class="err" id="wl-err" role="alert"></span></form>
+    </section>
+    <section class="card" aria-labelledby="h-score">
+      <h2 id="h-score">Scoring and timing</h2>
+      <p class="hint">Where each fit label starts, and which jobs Truffle keeps.</p>
+      <div class="nums">
+        <div class="num"><label for="n-top">Top match from</label><input id="n-top" type="number" min="1" max="100" inputmode="numeric"></div>
+        <div class="num"><label for="n-good">Good from</label><input id="n-good" type="number" min="1" max="100" inputmode="numeric"></div>
+        <div class="num"><label for="n-part">Partial from</label><input id="n-part" type="number" min="1" max="100" inputmode="numeric"></div>
+        <div class="num"><label for="n-min">Keep jobs from</label><input id="n-min" type="number" min="0" max="100" inputmode="numeric"></div>
+        <div class="num"><label for="n-age">Max posting age (days)</label><input id="n-age" type="number" min="1" max="90" inputmode="numeric"></div>
+        <div class="num"><label for="n-goal">Weekly application goal</label><input id="n-goal" type="number" min="1" max="100" inputmode="numeric"></div>
+      </div>
+      <div class="scale" id="scale" aria-hidden="true"></div>
+      <div class="scale-lab" id="scale-lab" aria-hidden="true"></div><div class="scale-key" id="scale-key" aria-hidden="true"></div>
+      <div class="row-end"><span class="err" id="sc-err" role="alert"></span><button class="save" id="sc-save" type="button">Save scoring</button></div>
+    </section>
+    <section class="card" aria-labelledby="h-never">
+      <h2 id="h-never">Never show me</h2>
+      <p class="hint">Companies or words Truffle should always skip.</p>
+      <div id="never"></div>
+    </section>
+    <section class="card" aria-labelledby="h-prof">
+      <h2 id="h-prof">Your profile</h2>
+      <p class="hint">Truffle matches jobs against this. Keep it to facts.</p>
+      <textarea id="prof" aria-labelledby="h-prof"></textarea>
+      <div class="row-end"><span class="err" id="pf-err" role="alert"></span><button class="save" id="pf-save" type="button">Save profile</button></div>
+    </section>
   </div>
-  <form id="setform" novalidate>
-    <section class="card" aria-labelledby="s-profile">
-      <h3 id="s-profile">Profile</h3>
-      <p class="hint">What the scout looks for. It compares every posting with this.</p>
-      <div class="fld"><div class="lb">Target roles<small>Job titles to search for</small></div>
-        <div><div class="tags" data-list="roles"></div>
-        <div class="addrow"><input class="inp" data-add="roles" placeholder="Add a role, e.g. Interaction Designer" aria-label="Add a target role"><button type="button" class="btn sm" data-addbtn="roles">Add</button></div></div></div>
-      <div class="fld"><label class="lb" for="f-level">Seniority</label>
-        <div><select class="inp" id="f-level" data-bind="level"><option>Junior</option><option>Mid-level</option><option>Mid to senior</option><option>Senior</option></select></div></div>
-      <div class="fld"><label class="lb" for="f-city">Based in</label>
-        <div><input class="inp" id="f-city" data-bind="city" autocomplete="off"></div></div>
-      <div class="fld"><div class="lb" id="l-setup">Work setup</div>
-        <div class="tags" role="group" aria-labelledby="l-setup" data-multi="setup" data-opts="Remote,Hybrid,On-site"></div></div>
-      <div class="fld"><div class="lb" id="l-langs">Posting languages<small>Postings in other languages are skipped</small></div>
-        <div class="tags" role="group" aria-labelledby="l-langs" data-multi="langs" data-opts="English,German"></div></div>
-      <div class="fld"><label class="lb" for="f-port">Portfolio link<small>Added to applications</small></label>
-        <div><input class="inp" id="f-port" type="url" data-bind="portfolio" placeholder="https://your-portfolio.com" autocomplete="off"></div></div>
-    </section>
-
-    <section class="card" aria-labelledby="s-score">
-      <h3 id="s-score">Scoring rubric</h3>
-      <p class="hint">How much each part counts towards the match score.</p>
-      <div class="fld"><div class="lb">Weights<small>Should add up to 100</small></div>
-        <div><div id="weights"></div><p class="total" id="wtotal" aria-live="polite"></p></div></div>
-      <div class="fld"><div class="lb">Match tiers<small>Lowest score for each label</small></div>
-        <div><div class="tiers">
-          <div class="tier"><span class="fit Top">Top match</span><label>from <input class="inp num" type="number" min="1" max="100" data-tier="top" aria-label="Top match from score"></label></div>
-          <div class="tier"><span class="fit">Good</span><label>from <input class="inp num" type="number" min="1" max="100" data-tier="good" aria-label="Good from score"></label></div>
-          <div class="tier"><span class="fit Partial">Partial</span><label>from <input class="inp num" type="number" min="1" max="100" data-tier="partial" aria-label="Partial from score"></label></div>
-          <div class="tier"><span class="fit Stretch">Stretch</span><span>below <b id="stretch-b"></b></span></div>
-        </div><p class="warn" id="tierwarn" hidden>Each tier needs a lower score than the one above it.</p></div></div>
-      <div class="fld"><label class="lb" for="f-hide">Hide matches below</label>
-        <div><select class="inp" id="f-hide" data-bind="hide"><option value="0">Show everything</option><option value="40">40</option><option value="50">50</option><option value="60">60</option><option value="70">70</option></select></div></div>
-    </section>
-
-    <section class="card" aria-labelledby="s-watch">
-      <h3 id="s-watch">Companies to watch</h3>
-      <p class="hint">The scout checks these career pages on every scan, even when nothing shows up on job boards.</p>
-      <div class="fld"><div class="lb">Watchlist</div>
-        <div><div class="tags" data-list="watch"></div>
-        <div class="addrow"><input class="inp" data-add="watch" placeholder="Add a company" aria-label="Add a company to watch"><button type="button" class="btn sm" data-addbtn="watch">Add</button></div></div></div>
-    </section>
-
-    <section class="card" aria-labelledby="s-never">
-      <h3 id="s-never">Never show me</h3>
-      <p class="hint">Postings that match anything here are dropped before scoring.</p>
-      <div class="fld"><div class="lb">Companies</div>
-        <div><div class="tags" data-list="blockCo"></div>
-        <div class="addrow"><input class="inp" data-add="blockCo" placeholder="Add a company" aria-label="Add a company to never show"><button type="button" class="btn sm" data-addbtn="blockCo">Add</button></div></div></div>
-      <div class="fld"><div class="lb">Words in job titles</div>
-        <div><div class="tags" data-list="blockKw"></div>
-        <div class="addrow"><input class="inp" data-add="blockKw" placeholder="Add a word, e.g. Intern" aria-label="Add a job title word to never show"><button type="button" class="btn sm" data-addbtn="blockKw">Add</button></div></div></div>
-    </section>
-
-    <section class="card" aria-labelledby="s-sched">
-      <h3 id="s-sched">Schedule and sources</h3>
-      <p class="hint">When the scout runs and where it looks.</p>
-      <div class="fld"><label class="lb" for="f-time">Daily scan at</label>
-        <div><input class="inp tm" id="f-time" type="time" data-bind="time"></div></div>
-      <div class="fld"><div class="lb" id="l-days">On these days</div>
-        <div class="tags" role="group" aria-labelledby="l-days" data-multi="days" data-opts="Mon,Tue,Wed,Thu,Fri,Sat,Sun"></div></div>
-      <div class="fld"><div class="lb">Sources</div><div id="sources"></div></div>
-      <div class="fld"><div class="lb">Notifications</div>
-        <div class="swrow"><span id="l-notify">Tell me when a new Top match arrives</span><button type="button" class="sw" role="switch" data-sw="notify" aria-labelledby="l-notify"></button></div></div>
-    </section>
-
-    <div class="savebar" id="savebar" hidden>
-      <p id="savemsg" aria-live="polite">All changes saved</p>
-      <div><button type="button" class="btn sm" id="discard" disabled>Discard</button><button type="submit" class="btn sm pri" id="save" disabled>Save changes</button></div>
-    </div>
-  </form>
 </main>
+
 
 <script>
 /* Demo data and a stand-in for the Notion connection. Everything is example data and lives only in this page. */
@@ -272,26 +237,8 @@ body.on-set:has(#savebar:not([hidden])) .totop{bottom:96px}
 const today=new Date(),ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const ago=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ymd(d)};
 const inbox=[
- {url:"demo-20",Companies:"Lumenfield","Company type":"B2B SaaS, AI","Job title":"Product Designer, AI Assistant","Match score":96,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(0),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: end-to-end design of an AI assistant for teams, research-led, rapid prototyping with AI tools.<br />Gap: none major; a short case study on AI work would help.",Status:"New match"},
- {url:"demo-21",Companies:"Careloop","Company type":"healthtech","Job title":"Product Designer, Patient Experience","Match score":93,Fit:"Top match",Location:"Remote",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: patient check-in and booking flows, accessibility first, testing with patients and clinic staff.<br />Gap: healthcare compliance knowledge is a plus.",Status:"New match"},
- {url:"demo-22",Companies:"Northvault","Company type":"fintech","Job title":"Product Designer, Customer Journeys","Match score":91,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(2),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: onboarding and account flows, interviews and testing every sprint, small cross-functional team.<br />Gap: some fintech domain knowledge expected.",Status:"New match"},
- {url:"demo-23",Companies:"Driftwood Labs","Company type":"B2B SaaS, AI","Job title":"UX Designer, Conversational AI","Match score":86,Fit:"Top match",Location:"Remote",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: designing chat and agent experiences, prompt and flow prototyping, close work with ML engineers.<br />Gap: voice interface experience is a plus.",Status:"New match"},
- {url:"demo-24",Companies:"Solace Clinics","Company type":"healthtech","Job title":"Product Designer, Booking","Match score":83,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(1),"Docs needed":"[\"CV\"]","Fit notes":"Why: appointment booking on web and mobile, accessibility audits, regular usability tests.<br />Gap: native iOS experience preferred.",Status:"New match"},
- {url:"demo-25",Companies:"Grovepoint","Company type":"B2B SaaS","Job title":"Product Designer, Workflows","Match score":78,Fit:"Good",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(2),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: complex approval workflows for business users, research with admins, design system contributions.<br />Gap: German needed for customer interviews.",Status:"New match"},
- {url:"demo-26",Companies:"Verdant Grid","Company type":"climate","Job title":"Product Designer, Energy Apps","Match score":75,Fit:"Good",Location:"Remote",Language:"EN","date:Posted on:start":ago(4),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: consumer energy app, data made simple, small product team with fast cycles.<br />Gap: data visualisation depth expected.",Status:"New match"},
- {url:"demo-27",Companies:"Clearpay Studio","Company type":"fintech","Job title":"UX Designer, Payments","Match score":74,Fit:"Good",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(5),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Anschreiben\"]","Fit notes":"Why: checkout and payment flows, A/B tests with product, clear microcopy.<br />Gap: payments regulation knowledge preferred.",Status:"New match"},
- {url:"demo-28",Companies:"Atlasmint","Company type":"B2B SaaS","Job title":"Product Designer, Admin Console","Match score":71,Fit:"Good",Location:"On-site",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(2),"Docs needed":"[\"CV\"]","Fit notes":"Why: settings and permissions design, research with IT admins, close engineering pairing.<br />Gap: on-site in Berlin five days a week.",Status:"New match"},
- {url:"demo-29",Companies:"Harborlight","Company type":"B2B SaaS, AI","Job title":"Product Designer, Search","Match score":69,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(6),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: AI search for knowledge teams, prototyping ranking ideas, user interviews.<br />Gap: strong data and metrics focus.",Status:"New match"},
- {url:"demo-30",Companies:"Bloomwell","Company type":"healthtech","Job title":"UX Designer, Mental Health App","Match score":67,Fit:"Partial",Location:"Remote",Language:"EN","date:Posted on:start":ago(2),"date:Found on:start":ago(1),"Docs needed":"[\"CV\"]","Fit notes":"Why: sensitive user journeys, research with patients, accessibility built in.<br />Gap: clinical research experience preferred.",Status:"New match"},
- {url:"demo-31",Companies:"Coinharbor","Company type":"fintech","Job title":"Product Designer, Trading","Match score":64,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(7),"date:Found on:start":ago(2),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: complex dashboards, power-user workflows, tight collaboration with engineering.<br />Gap: trading domain experience expected.",Status:"New match"},
- {url:"demo-32",Companies:"Sunfield Systems","Company type":"climate","Job title":"UX Designer, Field Service","Match score":62,Fit:"Partial",Location:"On-site",Language:"EN","date:Posted on:start":ago(4),"date:Found on:start":ago(1),"Fit notes":"Why: tools for technicians in the field, contextual research, mobile-first.<br />Gap: on-site four days, travel to sites.",Status:"New match"},
- {url:"demo-33",Companies:"Paperkite","Company type":"B2C","Job title":"Product Designer, Mobile","Match score":59,Fit:"Partial",Location:"Remote",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(2),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: consumer mobile app, quick experiments, remote within the EU.<br />Gap: growth metrics focus.",Status:"New match"},
- {url:"demo-34",Companies:"Wavecrest","Company type":"B2B SaaS","Job title":"UX/UI Designer, Marketing Tools","Match score":57,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(9),"date:Found on:start":ago(1),"Docs needed":"[\"CV\"]","Fit notes":"Why: campaign builder UI, visual design craft, close work with marketing.<br />Gap: heavier on visual than UX research.",Status:"New match"},
- {url:"demo-35",Companies:"Ironbark","Company type":"B2B SaaS","Job title":"Lead Product Designer","Match score":52,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(10),"date:Found on:start":ago(2),"Docs needed":"[\"CV\",\"Portfolio link\",\"Form questions\"]","Fit notes":"Why: B2B platform, research culture, design leadership.<br />Gap: Lead level with people management.",Status:"New match"},
- {url:"demo-36",Companies:"Quarry & Co","Company type":"B2C","Job title":"Visual Designer, Brand","Match score":47,Fit:"Stretch",Location:"On-site",Language:"EN","date:Posted on:start":ago(5),"date:Found on:start":ago(2),"Fit notes":"Why: brand and campaign visuals, small creative team.<br />Gap: mostly brand work, little product UX.",Status:"New match"},
- {url:"demo-37",Companies:"Helix Robotics","Company type":"B2B SaaS","Job title":"Principal Product Designer","Match score":42,Fit:"Stretch",Location:"On-site",Language:"EN","date:Posted on:start":ago(12),"date:Found on:start":ago(2),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: industrial robotics software, hard problems, hands-on research on site.<br />Gap: Principal level and robotics background expected.",Status:"New match"},
  {url:"demo-1",Companies:"Quillstack","Company type":"B2B SaaS, AI","Job title":"Product Designer, AI Workflows","Match score":88,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: mid-level role on AI features for teams, research-led discovery, prototyping with AI tools.<br />Gap: prefers experience with analytics dashboards.",Status:"New match"},
- {url:"demo-2",Companies:"Brightharbor Health","Company type":"healthtech","Job title":"UX Designer (m/f/d)","Match score":82,Fit:"Top match",Location:"Remote",Language:"EN","date:Found on:start":ago(0),"Docs needed":"[\"CV\"]","Fit notes":"Why: booking and patient flows, accessibility built in, usability testing in the role.<br />Gap: native mobile work is a plus.",Status:"New match"},
+ {url:"demo-2",Companies:"Brightharbor Health","Company type":"healthtech","Job title":"UX Designer (m/f/d)","Match score":78,Fit:"Good",Location:"Remote",Language:"EN","date:Found on:start":ago(0),"Docs needed":"[\"CV\"]","Fit notes":"Why: booking and patient flows, accessibility built in, usability testing in the role.<br />Gap: native mobile work is a plus.",Status:"New match"},
  {url:"demo-3",Companies:"Ledgerline","Company type":"fintech","Job title":"Product Designer, Onboarding","Match score":80,Fit:"Top match",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\",\"Form questions\"]","Fit notes":"Why: complex onboarding journeys, interviews and usability tests, close collaboration with engineering.<br />Gap: fintech experience preferred.",Status:"New match"},
  {url:"demo-4",Companies:"Kestrel Boards","Company type":"B2B SaaS","Job title":"Product Designer","Match score":76,Fit:"Good",Location:"Hybrid",Language:"DE","date:Posted on:start":ago(4),"date:Found on:start":ago(1),"date:Deadline:start":ago(-9),"Docs needed":"[\"CV\",\"Anschreiben\"]","Fit notes":"Why: software for executive teams, structured workflows, German and English.<br />Gap: design system ownership expected.",Status:"New match"},
  {url:"demo-5",Companies:"Tideworks Energy","Company type":"climate","Job title":"Product Designer (AI x Energy)","Match score":72,Fit:"Good",Location:"On-site",Language:"EN","date:Found on:start":ago(0),"Fit notes":"Why: AI product for professionals, fast prototyping, small product team. Watchlist.<br />Gap: on-site in Berlin four days a week.",Status:"New match"},
@@ -309,15 +256,20 @@ const tracker=[
 const work={"B2B SaaS, AI":["Design AI features that help teams plan and review work","Run interviews and usability tests with customers","Prototype ideas quickly and test them before building"],"healthtech":["Design booking and patient journeys on web","Make accessibility part of every release","Test flows with patients and clinic staff"],"fintech":["Design account opening and onboarding flows","Work with compliance to keep flows clear and correct","Run research with new customers"],"B2B SaaS":["Design complex workflows for business users","Work closely with product managers and engineers","Contribute to the design system"],"climate":["Design tools for installers and energy professionals","Turn AI output into clear, checkable suggestions","Prototype and test with field teams"]};
 const details=r=>{const w=work[r["Company type"]]||["Design end-to-end product flows","Run research with users","Prototype and test ideas with the team"];
  return `## Posting details (saved ${new Date(r["date:Found on:start"]||ago(3)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})})\nExample posting for this demo; the real app saves each posting in its own words in case it goes offline.\n\n**Role:** ${r["Job title"]}, ${r.Companies} (example company).\n**Location:** Berlin, ${String(r.Location||"hybrid").toLowerCase()}.\n**Contract:** full-time, permanent.\n**Salary:** not stated.\n\n**What you'd do**\n${w.map(x=>"- "+x).join("\n")}\n\n**Must-haves**\n- 3+ years in product or UX design\n- Experience with user research and testing\n- English; German is a plus\n\n**How to apply**\n- CV and portfolio link through the company's careers page`};
+const prefs=[["profile","Example profile for this demo: product designer with a research background, experience in B2B SaaS and accessibility, building with AI tools.\nLanguages: English and German."],["titles","Product Designer\nUX Designer\nUX Researcher"],["skip","Lead and Head of roles\nInternships\nGraphic or brand design"],["locations","Berlin (hybrid or on-site)\nRemote within the EU"],["languages","English\nGerman"],["domains","B2B SaaS\nAI products\nHealthtech\nClimate"],["max_age","14"],["top_from","80"],["good_from","70"],["partial_from","50"],["min_score","45"],["never",""],["weekly_goal","10"]].map(([k,v],i)=>({url:"pref-"+i,Key:k,Value:v}));
+const watch=[["Brightharbor Health","High","__YES__"],["Fernlake","High","__YES__"],["Kestrel Boards","Normal","__YES__"],["Ledgerline","Normal","__YES__"],["Mapleform","Normal","__NO__"],["Tideworks Energy","High","__YES__"]].map(([c,p,w],i)=>({url:"watch-"+i,Company:c,Priority:p,Watching:w,"Careers page":""}));
 const pick=v=>String(v||"");
 const find=id=>inbox.find(r=>r.url===id)||tracker.find(r=>r.url===id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const api={
  async callTool(server,tool,input){await sleep(120);
   if(tool==="notion-query-data-sources"){const v=pick(input&&input.data&&input.data.view_url);
+   if(v.includes("demo-prefs"))return {payload:{results:prefs.map(r=>({...r}))}};
+   if(v.includes("demo-watch"))return {payload:{results:watch.map(r=>({...r})).sort((a,b)=>a.Company.localeCompare(b.Company))}};
    if(v.includes("demo-inbox"))return {payload:{results:inbox.filter(r=>r.Status==="New match").sort((a,b)=>b["Match score"]-a["Match score"]).map(r=>({...r}))}};
    return {payload:{results:tracker.map(r=>({...r}))}}}
-  if(tool==="notion-update-page"){const r=find(input.page_id);if(r)Object.assign(r,input.properties||{});return {payload:{ok:true}}}
+  if(tool==="notion-create-pages"){const pr=input.pages[0].properties;watch.push({url:"watch-"+watch.length,Company:pr.Company,Priority:pr.Priority||"Normal",Watching:pr.Watching||"__YES__","Careers page":pr["Careers page"]||""});return {payload:{ok:true}}}
+  if(tool==="notion-update-page"){const r=find(input.page_id)||prefs.find(x=>x.url===input.page_id)||watch.find(x=>x.url===input.page_id);if(r)Object.assign(r,input.properties||{});return {payload:{ok:true}}}
   if(tool==="notion-move-pages"){for(const id of input.page_or_database_ids){const toTracker=pick(input.new_parent.data_source_id)==="demo-tracker";
     const from=toTracker?inbox:tracker,to=toTracker?tracker:inbox,i=from.findIndex(r=>r.url===id);if(i>=0)to.unshift(from.splice(i,1)[0])}return {payload:{ok:true}}}
   if(tool==="notion-fetch"){const r=find(input.id);return {payload:{text:"<content>"+(r?details(r):"")+"</content>"}}}
@@ -331,7 +283,7 @@ window.claude={use:async n=>n==="mcp"?api:null};
 <script>
 {
 const TRIGGER="";
-const STAGES=[["To tailor",["To tailor"],"s-tailor"],["Ready to send",["Ready to send"],"s-ready"],["Applied",["Applied"],""],["Interviewing",["1st round interviewing","2nd round interviewing","3rd round interviewing"],"s-int"],["Offer",["Job offer"],"s-offer"],["Prospect",["Prospect"],"s-pro"],["Rejected",["Rejected","Rejected myself"],"s-rej"],["Skipped",["Skipped"],"s-rej"]];
+const STAGES=[["To tailor",["To tailor"],"s-tailor"],["Ready to send",["Ready to send"],"s-ready"],["Applied",["Applied"],"s-app"],["Interviewing",["1st round interviewing","2nd round interviewing","3rd round interviewing"],"s-int"],["Offer",["Job offer"],"s-offer"],["Prospect",["Prospect"],"s-pro"],["Rejected",["Rejected","Rejected myself"],"s-rej"],["Skipped",["Skipped"],"s-rej"]];
 const OPEN=STAGES.slice(0,5).flatMap(s=>s[1]);
 const ALL_ST=["Prospect","To tailor","Ready to send","Applied","1st round interviewing","2nd round interviewing","3rd round interviewing","Job offer","Rejected","Rejected myself","Skipped"];let mode="open",afilter="All";
 const $=id=>document.getElementById(id);
@@ -424,7 +376,7 @@ function chips(id,opts,cur){$(id).innerHTML=opts.map(o=>`<button class="chip" da
 function renderFilters(){chips("filters",["All","Top match","Good","Partial","Stretch","Remote","Hybrid","On-site"],filter);chips("pfilters",["All",...(mode==="open"?STAGES.slice(0,5):STAGES).map(s=>s[0])],mode==="open"?pfilter:afilter)}
 function ring(sc,fit){
   const n=Number(sc),has=sc!==null&&sc!==undefined&&sc!==""&&!isNaN(n),v=has?Math.max(0,Math.min(100,n)):0;
-  const C=2*Math.PI*21,col=fit==="Top match"?"var(--top)":fit==="Partial"?"var(--org)":fit==="Stretch"?"#8a8a8a":"var(--good)";
+  const C=2*Math.PI*21,col=fit==="Top match"?"var(--top)":fit==="Partial"?"var(--org)":fit==="Stretch"?"#A08A76":"var(--good)";
   return `<div class="ring" role="img" aria-label="${has?`Match ${v} percent${fit?", "+esc(fit)+" fit":""}`:"No score yet"}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" class="trk"/>${has?`<circle cx="25" cy="25" r="21" class="val" style="stroke:${col}" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg><span>${has?esc(v):"–"}</span></div>${has&&fit?`<span class="fit ${esc(fit)}">${esc(fit)}</span>`:""}`;
 }
 function detBtn(){return `<button class="btn sm" data-det aria-expanded="false">Details</button>`}
@@ -432,7 +384,7 @@ function renderMatches(){
   const open=matches.filter(r=>!acted[r.url]).length;
   $("cnt-m").textContent=open?String(open):"";
   const last=matches.map(r=>r["date:Found on:start"]).filter(Boolean).sort().pop();
-  $("subline").textContent=matches.length?`${open} waiting for you${last?" · newest found "+fmtDate(last):""}`:"No new matches right now. The scout runs every morning at 6:44.";
+  $("subline").textContent=matches.length?`${open} waiting for you${last?" · newest found "+fmtDate(last):""}`:"No new matches right now. Truffle runs every morning at 6:44.";
   const list=matches.filter(r=>filter==="All"||r.Fit===filter||r.Location===filter);
   if(!list.length){$("slips").innerHTML=`<p class="empty">${matches.length?"Nothing in this filter.":"All caught up. New matches arrive after the next scan."}</p>`;return}
   $("slips").innerHTML=list.slice(0,limM).map(r=>{
@@ -448,7 +400,7 @@ function renderMatches(){
       </div>
       <div class="act">${a?`<span class="state">${a==="To tailor"?"Added to tracker":"Skipped"}</span><button class="btn sm" data-act="New match">Undo</button>`:
         `<button class="btn pri" data-act="To tailor">Apply</button><button class="btn" data-act="Skipped">Skip</button>`}
-        ${detBtn()}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Posting</a>`:""}</div>
+        ${detBtn()}${link?`<a href="${esc(link)}" target="_blank" rel="noopener" class="lk">Posting <span aria-hidden="true">↗</span><span class="vh"> (opens in a new tab)</span></a>`:""}</div>
     </div><div class="det" hidden></div></article>`}).join("")+moreBtn(list.length-limM,"m");
 }
 function stageOf(st){return STAGES.find(s=>s[1].includes(st))||["",[],""]}
@@ -459,7 +411,7 @@ function renderPipe(){
   const now=new Date(),day=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-day);
   const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
   const wk=jobs.filter(r=>(r["date:Application date:start"]||"")>=ymd(mon)).length;
-  $("wk").textContent=wk;$("wkbar").style.width=Math.min(100,wk/10*100)+"%";
+  $("wk").textContent=wk;$("goaln").textContent=goal;$("wkbar").style.width=Math.min(100,wk/goal*100)+"%";
   $("ptitle").textContent=mode==="open"?"In progress: jobs that still need you or are waiting for an answer.":"Everything you've tracked, including closed jobs.";
   const base=mode==="open"?open:jobs,f=mode==="open"?pfilter:afilter;
   const order=r=>STAGES.findIndex(s=>s[1].includes(r.Status));
@@ -472,22 +424,120 @@ function renderPipe(){
       <div class="sc">${ring(sc,r.Fit)}</div>
       <div><div class="co">${esc(r.Companies)}</div><h2 class="ti">${esc(r["Job title"])}</h2>
         <div class="meta"><label class="stw"><span class="vh">Status for ${esc(r.Companies)}</span><select class="st sel ${sg[2]}" data-status>${ALL_ST.map(o=>`<option${o===r.Status?" selected":""}>${o}</option>`).join("")}</select></label>${ad?`<span>Applied ${esc(fmtDate(ad))}</span>`:""}${r["date:Posted on:start"]?`<span>Posted ${esc(fmtDate(r["date:Posted on:start"]))}</span>`:""}</div></div>
-      <div class="act">${detBtn()}${l?`<a href="${esc(l)}" target="_blank" rel="noopener">Posting</a>`:""}</div>
+      <div class="act">${detBtn()}${l?`<a href="${esc(l)}" target="_blank" rel="noopener" class="lk">Posting <span aria-hidden="true">↗</span><span class="vh"> (opens in a new tab)</span></a>`:""}</div>
     </div><div class="det" hidden></div></article>`}).join("")+moreBtn(rows.length-limP,"p");
 }
 
-let backTo="#matches";
 function route(){
-  const h=location.hash,v=h==="#settings"?"settings":h==="#open"||h==="#pipeline"?"open":h==="#all"?"all":"matches";
-  const wasSet=!$("view-settings").hidden;
-  $("view-settings").hidden=v!=="settings";$("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v!=="open"&&v!=="all";
-  document.body.classList.toggle("on-set",v==="settings");document.querySelector(".top").scrollTop=0;
-  for(const id of ["nav-matches","nav-open","nav-all"])$(id).removeAttribute("aria-current");
-  if(v==="settings"){if(!wasSet){scrollTo(0,0);$("set-title").focus({preventScroll:true})}return}
-  backTo=v==="matches"?"#matches":"#"+v;if(wasSet){scrollTo(0,0);$("settings").focus({preventScroll:true})}
+  const h=location.hash,v=h==="#open"||h==="#pipeline"?"open":h==="#all"?"all":h==="#settings"?"settings":"matches";
+  $("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v!=="open"&&v!=="all";$("view-settings").hidden=v!=="settings";
+  for(const id of ["nav-matches","nav-open","nav-all","nav-settings"])$(id).removeAttribute("aria-current");
   $("nav-"+v).setAttribute("aria-current","page");
+  if(v==="settings"){if(!setLoaded)loadSettings();return}
   if(v!=="matches"){if(mode!==v)limP=STEP;mode=v;renderFilters();renderPipe()}
 }
+
+/* ---------- settings ---------- */
+const qPrefs={data:{mode:"view",view_url:"view://demo-prefs",page_size:100,filter_properties:"visible"}};
+const qWatch={data:{mode:"view",view_url:"view://demo-watch",page_size:100,filter_properties:"visible"}};
+const WATCH_DS="demo-watch";
+const LISTS=[["titles","Job titles","Add a title"],["locations","Locations","Add a location"],["languages","Posting languages","Add a language"],["domains","Best fit domains","Add a domain"],["skip","Skip these roles","Add a role to skip"]];
+let prefs={},watch=[],setLoaded=false,goal=10;
+const keyOf=r=>clean(r.Key).replace(/\\/g,"");
+const listOf=v=>clean(v).split("\n").map(x=>x.trim()).filter(Boolean);
+async function loadSettings(force){
+  if(!mcp)return;
+  try{const o=force?{cache:{refresh:true}}:undefined;
+    const [a,b]=await Promise.all([mcp.callTool("Notion","notion-query-data-sources",qPrefs,o),mcp.callTool("Notion","notion-query-data-sources",qWatch,o)]);
+    prefs={};for(const r of rowsOf(a))prefs[keyOf(r)]={url:r.url,value:clean(r.Value)};
+    watch=rowsOf(b);setLoaded=true;
+    const g=parseInt(prefs.weekly_goal&&prefs.weekly_goal.value,10);if(g>0){goal=g;if(typeof renderPipe==="function")renderPipe()}
+    renderSettings()}
+  catch(e){$("sv").querySelector(".sv-intro").textContent=errText(e)}
+}
+async function savePref(key,value){
+  const p=prefs[key];if(!p)throw new Error("missing setting "+key);
+  await mcp.callTool("Notion","notion-update-page",{page_id:p.url,command:"update_properties",properties:{Value:value}});
+  p.value=value;mcp.invalidate("Notion","notion-query-data-sources").catch(()=>{});
+}
+function tagList(key,label,ph){
+  const items=listOf(prefs[key]?prefs[key].value:"");
+  return `<div class="grp" data-key="${key}"><span class="gl" id="gl-${key}">${esc(label)}</span><div class="tags" role="list" aria-labelledby="gl-${key}">${items.map((t,i)=>`<span class="tag" role="listitem">${esc(t)}<button type="button" data-rm="${i}" aria-label="Remove ${esc(t)}">×</button></span>`).join("")}<form class="add" data-add="${key}"><input placeholder="${esc(ph)}" aria-label="${esc(ph)}" autocomplete="off"><button type="submit">Add</button></form></div></div>`;
+}
+function renderSettings(){
+  if(!setLoaded)return;
+  $("look").innerHTML=LISTS.map(l=>tagList(...l)).join("");
+  $("never").innerHTML=tagList("never","Companies and words","Add a company or word");
+  const n=k=>prefs[k]?prefs[k].value:"";
+  $("n-top").value=n("top_from");$("n-good").value=n("good_from");$("n-part").value=n("partial_from");$("n-min").value=n("min_score");$("n-age").value=n("max_age");$("n-goal").value=n("weekly_goal")||goal;
+  drawScale();
+  if(document.activeElement!==$("prof"))$("prof").value=n("profile");
+  const on=watch.filter(w=>w.Watching==="__YES__").length;
+  $("wl-sum").textContent=`${on} of ${watch.length} companies watched`;
+  $("wl").innerHTML=watch.map(w=>{const yes=w.Watching==="__YES__",hi=w.Priority==="High",u=safeUrl(w["Careers page"]);
+    return `<div class="wl-row${yes?"":" off"}" data-u="${esc(w.url)}"><div class="wl-name">${esc(w.Company)}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">careers ↗<span class="vh"> (opens in a new tab)</span></a>`:""}</div><button type="button" class="prio" data-prio aria-pressed="${hi}">${hi?"High priority":"Normal"}</button><button type="button" class="sw" role="switch" data-watch aria-checked="${yes}" aria-label="Watch ${esc(w.Company)}"></button></div>`}).join("");
+}
+function scoreVals(){return ["n-top","n-good","n-part","n-min"].map(id=>parseInt($(id).value,10))}
+function drawScale(){
+  const [t,g,p,m]=scoreVals();if([t,g,p,m].some(isNaN))return;
+  const seg=[[0,m,"#EDE4D8"],[m,p,"#E3D6C6"],[p,g,"#C9A15A"],[g,t,"#B9827B"],[t,100,"#5E7A52"]];
+  $("scale").innerHTML=seg.map(([a,b,c])=>`<i style="width:${Math.max(0,b-a)}%;background:${c}"></i>`).join("");
+  $("scale-lab").innerHTML=`<span style="left:0">0</span><span style="left:${m}%">${m}</span><span style="left:${p}%">${p}</span><span style="left:${g}%">${g}</span><span style="left:${t}%">${t}</span><span style="left:100%">100</span>`;
+  $("scale-key").innerHTML=seg.map(([a,b,c],i)=>`<span><i style="background:${c}"></i>${["Not kept","Stretch","Partial","Good","Top match"][i]}</span>`).join("");
+}
+const flash=t=>{say(t);setTimeout(()=>say(""),2500)};
+$("view-settings").addEventListener("click",async e=>{
+  const rm=e.target.closest("[data-rm]");
+  if(rm){const key=rm.closest("[data-key]").dataset.key,items=listOf(prefs[key].value),old=prefs[key].value;items.splice(+rm.dataset.rm,1);
+    prefs[key].value=items.join("\n");renderSettings();
+    try{await savePref(key,items.join("\n"));flash("Saved.")}catch(err){prefs[key].value=old;renderSettings();say("Couldn't save. "+errText(err))}return}
+  const row=e.target.closest(".wl-row");if(!row)return;const w=watch.find(x=>x.url===row.dataset.u);if(!w)return;
+  if(e.target.closest("[data-watch]")){const prev=w.Watching;w.Watching=prev==="__YES__"?"__NO__":"__YES__";renderSettings();
+    try{await mcp.callTool("Notion","notion-update-page",{page_id:w.url,command:"update_properties",properties:{Watching:w.Watching}});flash(clean(w.Company)+(w.Watching==="__YES__"?" is watched again.":" is paused."))}
+    catch(err){w.Watching=prev;renderSettings();say("Couldn't save. "+errText(err))}}
+  if(e.target.closest("[data-prio]")){const prev=w.Priority;w.Priority=prev==="High"?"Normal":"High";renderSettings();
+    try{await mcp.callTool("Notion","notion-update-page",{page_id:w.url,command:"update_properties",properties:{Priority:w.Priority}});flash(clean(w.Company)+": "+w.Priority.toLowerCase()+" priority.")}
+    catch(err){w.Priority=prev;renderSettings();say("Couldn't save. "+errText(err))}}
+});
+$("view-settings").addEventListener("submit",async e=>{
+  const f=e.target.closest("[data-add]");if(!f)return;e.preventDefault();
+  const key=f.dataset.add,inp=f.querySelector("input"),v=inp.value.trim();if(!v){inp.focus();return}
+  const items=listOf(prefs[key].value);if(items.some(x=>x.toLowerCase()===v.toLowerCase())){inp.value="";return}
+  const old=prefs[key].value;items.push(v);prefs[key].value=items.join("\n");renderSettings();
+  const again=$("view-settings").querySelector(`[data-add="${key}"] input`);if(again)again.focus();
+  try{await savePref(key,items.join("\n"));flash("Saved.")}catch(err){prefs[key].value=old;renderSettings();say("Couldn't save. "+errText(err))}
+});
+$("wl-add").addEventListener("submit",async e=>{
+  e.preventDefault();const name=$("wl-name").value.trim(),url=$("wl-url").value.trim();$("wl-err").textContent="";
+  if(!name){$("wl-err").textContent="Enter a company name.";$("wl-name").focus();return}
+  if(url&&!/^https:\/\//.test(url)){$("wl-err").textContent="The careers link should start with https://";$("wl-url").focus();return}
+  if(watch.some(w=>clean(w.Company).toLowerCase()===name.toLowerCase())){$("wl-err").textContent=name+" is already on the list.";return}
+  const props={Company:name,Watching:"__YES__",Priority:"Normal"};if(url)props["Careers page"]=url;
+  try{await mcp.callTool("Notion","notion-create-pages",{parent:{type:"data_source_id",data_source_id:WATCH_DS},pages:[{properties:props}]});
+    $("wl-name").value="";$("wl-url").value="";flash(name+" added to your watchlist.");mcp.invalidate("Notion","notion-query-data-sources").catch(()=>{});await loadSettings(true)}
+  catch(err){$("wl-err").textContent="Couldn't add it. "+errText(err)}
+});
+for(const id of ["n-top","n-good","n-part","n-min"])$(id).addEventListener("input",()=>{$("sc-err").textContent="";drawScale()});
+$("sc-save").addEventListener("click",async()=>{
+  const [t,g,p,m]=scoreVals(),age=parseInt($("n-age").value,10),gl=parseInt($("n-goal").value,10);
+  if([t,g,p,m,age,gl].some(isNaN)){$("sc-err").textContent="Fill in every number.";return}
+  if(!(t>g&&g>p&&p>=m)||t>100||m<0){$("sc-err").textContent="Use Top match > Good > Partial ≥ Keep jobs from, all between 0 and 100.";return}
+  if(age<1||gl<1){$("sc-err").textContent="Age and goal need to be at least 1.";return}
+  const pairs=[["top_from",t],["good_from",g],["partial_from",p],["min_score",m],["max_age",age],["weekly_goal",gl]].filter(([k,v])=>prefs[k]&&String(prefs[k].value)!==String(v));
+  if(!pairs.length){flash("Nothing changed.");return}
+  $("sc-save").textContent="Saving…";
+  try{for(const [k,v] of pairs)await savePref(k,String(v));goal=gl;renderPipe();flash("Scoring saved. Truffle uses it from the next run.")}
+  catch(err){$("sc-err").textContent="Couldn't save. "+errText(err)}
+  finally{$("sc-save").textContent="Save scoring"}
+});
+$("pf-save").addEventListener("click",async()=>{
+  const v=$("prof").value.trim();$("pf-err").textContent="";
+  if(v.length<40){$("pf-err").textContent="Your profile looks too short. Add a few facts.";return}
+  if(v.length>1900){$("pf-err").textContent="Keep it under 1,900 characters ("+v.length+" now).";return}
+  $("pf-save").textContent="Saving…";
+  try{await savePref("profile",v);flash("Profile saved.")}catch(err){$("pf-err").textContent="Couldn't save. "+errText(err)}
+  finally{$("pf-save").textContent="Save profile"}
+});
 
 async function setStatus(url,status){
   const r=matches.find(x=>x.url===url);if(!r)return;
@@ -528,16 +578,13 @@ for(const id of ["slips","plist"])$(id).addEventListener("click",e=>{
 $("refresh").addEventListener("click",async()=>{if(!mcp)return;say("Refreshing…");try{
   const [a,b]=await Promise.all([mcp.callTool("Notion","notion-query-data-sources",qMatches,{cache:{refresh:true}}),mcp.callTool("Notion","notion-query-data-sources",qPipe,{cache:{refresh:true}})]);
   matches=rowsOf(a);pipe=rowsOf(b);acted={};for(const k in details)delete details[k];renderMatches();renderPipe();say("")}catch(e){say(errText(e))}});
-$("scan").addEventListener("click",()=>say("In the real app, this starts the agent: it searches job boards, LinkedIn job pages and saved companies, then adds new matches here. This demo uses example data."));
-$("settings").addEventListener("click",()=>{say("");location.hash="#settings"});
-$("set-close").addEventListener("click",()=>{location.hash=backTo});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("view-settings").hidden){e.preventDefault();location.hash=backTo}});
+$("scan").addEventListener("click",()=>say("In the real app, this starts Truffle: it searches job boards, LinkedIn job pages and saved companies, then adds new matches here. This demo uses example data."));
 addEventListener("hashchange",route);
 renderFilters();route();
 (async()=>{const b=$("install");let d=null,st="none";try{d=await window.claude?.use("desktop");if(d&&d.fs)return;if(d&&d.install)st=await d.install.state()}catch(e){}
   if(st!=="available"&&st!=="installed")return;
   try{
-  if(st==="available"){b.hidden=false;b.onclick=async()=>{try{await d.install.request();say("Installing. Job scout will open in its own window.")}catch(e){say("Install didn't finish. You can try again from this button.")}}}
+  if(st==="available"){b.hidden=false;b.onclick=async()=>{try{await d.install.request();say("Installing. Truffle will open in its own window.")}catch(e){say("Install didn't finish. You can try again from this button.")}}}
   else if(st==="installed"&&d.install.open){b.hidden=false;b.textContent="Open app";b.onclick=()=>d.install.open()}}catch(e){}})();
 
 (async()=>{
@@ -545,74 +592,13 @@ renderFilters();route();
   if(!mcp){$("subline").textContent="Open this page on claude.ai to connect it to your Notion tracker.";$("slips").innerHTML='<p class="empty">Not connected.</p>';return}
   try{const [a,b]=await Promise.all([mcp.callTool("Notion","notion-query-data-sources",qMatches),mcp.callTool("Notion","notion-query-data-sources",qPipe)]);
     matches=rowsOf(a);pipe=rowsOf(b);renderMatches();renderPipe()}catch(e){$("subline").textContent=errText(e)}
+  loadSettings();
   const onM=ev=>{if(ev.type==="data"){matches=rowsOf(ev.result);renderMatches();say("")}else{const c=ev.error&&ev.error.code;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){matches=[];renderMatches()}$("subline").textContent=errText(ev.error)}};
   const onP=ev=>{if(ev.type==="data"){pipe=rowsOf(ev.result);renderPipe()}};
   window.__w1=mcp.watchTool("Notion","notion-query-data-sources",qMatches,onM,{refetchInterval:900000});
   window.__w2=mcp.watchTool("Notion","notion-query-data-sources",qPipe,onP,{refetchInterval:900000});
 })();
 }
-</script>
-<script>
-/* Settings page: example values, kept in memory only. */
-(()=>{
-const $=id=>document.getElementById(id),form=$("setform");
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const DEF={roles:["Product Designer","UX Designer","UI/UX Designer"],level:"Mid-level",city:"Berlin, Germany",setup:["Remote","Hybrid"],langs:["English","German"],portfolio:"",
-  weights:[["Role and seniority",30],["Skills and methods",25],["Domain",15],["Location and setup",15],["Language",10],["Company signals",5]],
-  tiers:{top:80,good:70,partial:50},hide:"0",
-  watch:["Lumenfield","Careloop","Northvault","Grovepoint","Quillstack"],
-  blockCo:["Gridlock Media","Fastlane Ads"],blockKw:["Intern","Werkstudent","Freelance"],
-  time:"06:44",days:["Mon","Tue","Wed","Thu","Fri"],
-  src:[["Job boards",true],["LinkedIn job pages",true],["Company career pages",true],["Recruiter emails",false]],notify:true};
-let saved=JSON.stringify(DEF),s=JSON.parse(saved),hideT=0;
-const LABEL={roles:"role",watch:"company",blockCo:"company",blockKw:"word"};
-
-function renderList(k){const el=form.querySelector(`[data-list="${k}"]`);
-  el.innerHTML=s[k].length?s[k].map((v,i)=>`<span class="tag">${esc(v)}<button type="button" data-rm="${k}" data-i="${i}" aria-label="Remove ${esc(v)}">×</button></span>`).join(""):`<span class="none">Nothing added yet.</span>`}
-function renderMulti(k){const el=form.querySelector(`[data-multi="${k}"]`);
-  el.innerHTML=el.dataset.opts.split(",").map(o=>`<button type="button" class="chip" data-tog="${k}" data-v="${o}" aria-pressed="${s[k].includes(o)}">${o}</button>`).join("")}
-function renderAll(){
-  for(const k of ["roles","watch","blockCo","blockKw"])renderList(k);
-  for(const k of ["setup","langs","days"])renderMulti(k);
-  form.querySelectorAll("[data-bind]").forEach(el=>{el.value=s[el.dataset.bind]});
-  form.querySelectorAll("[data-tier]").forEach(el=>{el.value=s.tiers[el.dataset.tier]});
-  $("weights").innerHTML=s.weights.map(([n,v],i)=>`<div class="wrow"><label for="w${i}">${n}</label><output for="w${i}" id="wo${i}">${v}</output><input type="range" min="0" max="50" step="5" value="${v}" data-w="${i}" id="w${i}"></div>`).join("");
-  $("sources").innerHTML=s.src.map(([n,on],i)=>`<div class="swrow"><span id="src${i}">${n}</span><button type="button" class="sw" role="switch" data-src="${i}" aria-checked="${on}" aria-labelledby="src${i}"></button></div>`).join("");
-  form.querySelector('[data-sw="notify"]').setAttribute("aria-checked",String(s.notify));
-  update()}
-function update(msg){
-  const t=s.weights.reduce((a,[,v])=>a+v,0);
-  $("wtotal").className="total"+(t===100?"":" off");
-  $("wtotal").innerHTML=t===100?`Total <b>100</b> of 100`:`Total <b>${t}</b> of 100. The scout scales the weights to 100 when it scores.`;
-  const {top,good,partial}=s.tiers;$("stretch-b").textContent=partial;
-  $("tierwarn").hidden=top>good&&good>partial&&partial>0;
-  const dirty=JSON.stringify(s)!==saved,m=$("savemsg");
-  $("save").disabled=!dirty;$("discard").disabled=!dirty;
-  m.className=msg?"ok":dirty?"dirty":"";m.textContent=msg||(dirty?"You have unsaved changes":"All changes saved");
-  clearTimeout(hideT);$("savebar").hidden=!dirty&&!msg;if(msg&&!dirty)hideT=setTimeout(()=>{$("savebar").hidden=true},3500)}
-function add(k){const inp=form.querySelector(`[data-add="${k}"]`),v=inp.value.trim().replace(/\s+/g," ");if(!v)return;
-  if(s[k].some(x=>x.toLowerCase()===v.toLowerCase())){update(`“${v}” is already in the list`);$("savemsg").className="dirty";return}
-  s[k].push(v.slice(0,60));inp.value="";renderList(k);update()}
-
-form.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.addbtn){add(b.dataset.addbtn);form.querySelector(`[data-add="${b.dataset.addbtn}"]`).focus();return}
-  if(b.dataset.rm){const k=b.dataset.rm;s[k].splice(+b.dataset.i,1);renderList(k);update();form.querySelector(`[data-add="${k}"]`).focus();return}
-  if(b.dataset.tog){const k=b.dataset.tog,v=b.dataset.v,on=s[k].includes(v);
-    if(on&&s[k].length===1){update(`Keep at least one ${k==="days"?"day":"option"} selected`);$("savemsg").className="dirty";return}
-    s[k]=on?s[k].filter(x=>x!==v):[...s[k],v];b.setAttribute("aria-pressed",String(!on));update();return}
-  if(b.dataset.src){const i=+b.dataset.src;s.src[i][1]=!s.src[i][1];b.setAttribute("aria-checked",String(s.src[i][1]));update();return}
-  if(b.dataset.sw==="notify"){s.notify=!s.notify;b.setAttribute("aria-checked",String(s.notify));update();return}});
-form.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.add){e.preventDefault();add(e.target.dataset.add)}});
-form.addEventListener("input",e=>{const t=e.target;
-  if(t.dataset.bind){s[t.dataset.bind]=t.value;update()}
-  else if(t.dataset.tier){const n=parseInt(t.value,10);if(!isNaN(n)){s.tiers[t.dataset.tier]=Math.max(1,Math.min(100,n));update()}}
-  else if(t.dataset.w){const i=+t.dataset.w;s.weights[i][1]=+t.value;$("wo"+i).textContent=t.value;update()}});
-form.addEventListener("submit",e=>{e.preventDefault();
-  const {top,good,partial}=s.tiers;if(!(top>good&&good>partial)){update();form.querySelector('[data-tier="top"]').focus();return}
-  saved=JSON.stringify(s);update("Saved. The scout uses these settings from the next scan.")});
-$("discard").addEventListener("click",()=>{s=JSON.parse(saved);renderAll();update("Changes discarded")});
-renderAll();
-})();
 </script>
 <button class="totop" id="totop" aria-label="Back to top" hidden>↑</button>
 <script>(()=>{const t=document.getElementById("totop");const on=()=>{t.hidden=scrollY<700};addEventListener("scroll",on,{passive:true});on();t.addEventListener("click",()=>{const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:0,behavior:rm?"auto":"smooth"});const f=document.querySelector(".tabs a[aria-current=page]");if(f)f.focus({preventScroll:true})})})();</script>
