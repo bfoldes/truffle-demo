@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Job scout demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the feel of a designer portfolio, not a copy: dark, quiet, lime used sparingly.
+   IDEA: a calm dark app with a faint lime glow; one star as the only ornament.
+   PICTURE: the match cards themselves, score set big in lime like the 01-05 principle numbers.
+   COLOUR and TYPE: #080808 ground, #CBCBCB text, lime #E0ED9D accent, lavender #B8A9F8; Inter 500 + Clash Display (Space Grotesk fallback).
+   LAYOUT: title and actions, segmented tabs, one column of cards; pipeline as bordered columns. */
+:root{color-scheme:dark;--bg:#080808;--ink:#CBCBCB;--hi:#F4F4F4;--mut:#8F8F8F;--mid:#6F6F6F;--line:#1A1A1A;--line2:#262626;--lime:#E0ED9D;--lav:#B8A9F8;--dark:#080808;--deco:"Clash Display","Space Grotesk",Inter,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:500;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+a{color:var(--lime);text-decoration:none}a:hover{text-decoration:underline wavy;text-underline-offset:4px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,20px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.pdate{color:var(--mut,#9a9a9a)}.pdate.fresh,.pdate.fresh b{color:#E0ED9D}
+.demo{margin:16px 0 0;font-size:13px;color:var(--mut)}
+</style>
+</head>
+<body>
+<style>
+.top{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.top::before{content:"";position:absolute;inset:-40% -10% auto auto;width:520px;height:320px;background:radial-gradient(closest-side,rgba(224,237,157,.16),transparent);pointer-events:none}
+.bar1{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:26px 0 18px;position:relative}
+.ttl{font-size:clamp(26px,3.4vw,34px);line-height:1.15;color:var(--hi)}
+.ttl i{font-style:normal;color:var(--lime)}
+.sub{font-size:15px;color:var(--mut);margin:6px 0 0;font-weight:400}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pill{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:500;font-size:14px;display:inline-flex;align-items:center;text-decoration:none!important}
+.pill:hover{border-color:var(--mid)}
+.pill.pri{background:var(--lime);border-color:var(--lime);color:var(--dark)}
+.tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:24px;margin-bottom:20px;position:relative}
+.tabs a{min-height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:19px;color:var(--ink);font-size:14px;text-decoration:none!important}
+.tabs a[aria-current=page]{background:var(--hi);color:var(--dark)}
+.tabs .n{margin-left:6px;color:var(--mut)}.tabs a[aria-current=page] .n{color:#555}
+.note{background:#121212;border:1px solid var(--line2);color:var(--ink);padding:12px 16px;border-radius:12px;margin:18px 0 0;font-size:15px}
+.note[hidden]{display:none}
+.vt{font-size:15px;color:var(--mut);font-weight:400;margin:28px 0 0}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="bar1">
+      <div>
+        <h1 class="ttl" id="headline">Job scout <i aria-hidden="true">✦</i></h1>
+        <p class="sub" id="subline">Loading…</p>
+      </div>
+      <div class="acts">
+        <button class="pill pri" id="scan" title="Runs the daily scout now">Scan now</button>
+        <button class="pill" id="refresh">Refresh</button>
+        <button class="pill" id="settings">Settings</button>
+        <button class="pill" id="install" hidden>Install as app</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#matches" id="nav-matches">New matches<span class="n" id="cnt-m"></span></a>
+      <a href="#open" id="nav-open">Open<span class="n" id="cnt-p"></span></a>
+      <a href="#all" id="nav-all">All jobs<span class="n" id="cnt-a"></span></a>
+    </nav>
+  </div>
+</header>
+<div class="wrap"><p class="demo">Demo with example data. Nothing is saved; reload the page to start over.</p><div class="note" id="msg" role="status" hidden></div></div>
+
+<style>
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 8px}
+.chip{min-height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:19px;background:transparent;color:var(--ink);font-size:14px}
+.chip:hover{border-color:var(--mid)}
+.chip[aria-pressed=true]{background:var(--lime);color:var(--dark);border-color:var(--lime)}
+.list{display:grid;gap:10px;margin:18px 0 72px}
+.item{border:1px solid var(--line);border-radius:18px;background:#0d0d0d;transition:opacity .25s,border-color .2s}
+.item:hover{border-color:var(--line2)}
+.item.done{opacity:.45}
+.main{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:20px;align-items:center;padding:18px 22px}
+.sc{display:flex;flex-direction:column;align-items:center;gap:6px}
+.ring{position:relative;width:52px;height:52px}.ring svg{width:52px;height:52px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:4}.ring .trk{stroke:#222}.ring .val{stroke-linecap:round}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;font-weight:500;color:var(--hi);font-variant-numeric:tabular-nums}
+.fit{display:inline-block;font-size:11px;padding:2px 9px;border-radius:11px;color:var(--dark);background:var(--lime)}
+.fit.Partial{background:var(--lav)}.fit.Stretch{background:#3a3a3a;color:var(--ink)}
+.co{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}
+.ti{font-size:19px;line-height:1.3;color:var(--hi);margin:2px 0 6px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut);font-weight:400}
+.meta b{color:var(--ink);font-weight:500}
+.why{margin:8px 0 0;white-space:pre-line;font-size:15px;font-weight:400;line-height:1.5;color:var(--ink)}
+.act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:500}
+.btn:hover{border-color:var(--mid)}
+.btn.pri{background:var(--lime);border-color:var(--lime);color:var(--dark)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.btn[aria-expanded=true]{border-color:var(--lime);color:var(--lime)}
+.state{color:var(--lime);font-size:14px}
+.st{display:inline-block;font-size:12px;padding:3px 10px;border-radius:11px;background:#1d1d1d;color:var(--ink)}
+.st.s-rej{background:transparent;border:1px solid #2a2a2a;color:var(--mut)}.st.s-pro{background:transparent;border:1px solid var(--line2)}.item.closed .ti{color:var(--ink)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.st.sel{appearance:none;-webkit-appearance:none;font:inherit;font-size:12px;min-height:32px;padding:0 26px 0 11px;border-radius:16px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%23999%27 fill=%27none%27 stroke-width=%271.5%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.st.sel:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.st.sel option{background:#111;color:#eee}
+.st.sel.saving{opacity:.6}
+.st.s-tailor{background:var(--lime);color:var(--dark)}.st.s-ready{background:var(--lav);color:var(--dark)}.st.s-int{background:#2c2550;color:#d9d1ff}.st.s-offer{background:#e0ed9d;color:var(--dark)}
+.det{border-top:1px solid var(--line);padding:18px 22px 22px 106px;font-weight:400;font-size:15px;line-height:1.6;color:var(--ink)}
+.det[hidden]{display:none}
+.det h3{font-size:17px;color:var(--hi);font-weight:500;margin:0 0 6px}
+.det h4{font-size:15px;color:var(--hi);font-weight:500;margin:14px 0 4px}
+.det p{margin:6px 0;max-width:72ch}.det ul{margin:4px 0 6px;padding-left:20px;max-width:72ch}
+.det strong{color:var(--hi);font-weight:500}
+.det .none{color:var(--mut)}
+.empty{padding:48px 0;color:var(--mut);text-align:center;font-weight:400}
+@media(max-width:760px){.main{grid-template-columns:56px minmax(0,1fr);gap:14px}.act{grid-column:1/-1;justify-content:flex-start}.det{padding:16px 18px 20px}}
+</style>
+<main class="wrap" id="view-matches">
+  <div class="filters" id="filters" role="group" aria-label="Filter matches"></div>
+  <div class="list" id="slips"><p class="empty">Loading matches…</p></div>
+</main>
+
+<style>
+.goal{margin:28px 0 4px}
+.goal .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;margin-bottom:8px;color:var(--mut)}
+.goal .lab b{color:var(--lime);font-family:var(--deco);font-size:28px;font-weight:400;margin-right:6px}
+.bar{height:10px;background:#161616;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--lime);border-radius:5px}
+
+.tip{font-size:15px;color:var(--mut);font-weight:400;margin-bottom:72px}.tip b{color:var(--lime);font-weight:500}
+
+</style>
+<main class="wrap" id="view-pipeline" hidden>
+  <div class="goal">
+    <div class="lab"><span><b id="wk">0</b>applied this week</span><span>goal 10</span></div>
+    <div class="bar"><i id="wkbar" style="width:0%"></i></div>
+  </div>
+  <p class="vt" id="ptitle"></p>
+  <div class="filters" id="pfilters" role="group" aria-label="Filter pipeline"></div>
+  <div class="list" id="plist"></div>
+  <p class="tip">Apply opens the posting and adds the job to your tracker as “To tailor”. Then type <b>/apply queue</b> in your CV + Linkedin + Portfolio project to get the tailored CVs.</p>
+</main>
+
+<script>
+/* Demo data and a stand-in for the Notion connection. Everything is example data and lives only in this page. */
+(function(){
+const today=new Date(),ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const ago=n=>{const d=new Date(today);d.setDate(d.getDate()-n);return ymd(d)};
+const inbox=[
+ {url:"demo-1",Companies:"Quillstack","Company type":"B2B SaaS, AI","Job title":"Product Designer, AI Workflows","Match score":88,Fit:"Good",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(1),"date:Found on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: mid-level role on AI features for teams, research-led discovery, prototyping with AI tools.<br />Gap: prefers experience with analytics dashboards.",Status:"New match"},
+ {url:"demo-2",Companies:"Brightharbor Health","Company type":"healthtech","Job title":"UX Designer (m/f/d)","Match score":82,Fit:"Good",Location:"Remote",Language:"EN","date:Found on:start":ago(0),"Docs needed":"[\"CV\"]","Fit notes":"Why: booking and patient flows, accessibility built in, usability testing in the role.<br />Gap: native mobile work is a plus.",Status:"New match"},
+ {url:"demo-3",Companies:"Ledgerline","Company type":"fintech","Job title":"Product Designer, Onboarding","Match score":80,Fit:"Good",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(3),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\",\"Form questions\"]","Fit notes":"Why: complex onboarding journeys, interviews and usability tests, close collaboration with engineering.<br />Gap: fintech experience preferred.",Status:"New match"},
+ {url:"demo-4",Companies:"Kestrel Boards","Company type":"B2B SaaS","Job title":"Product Designer","Match score":76,Fit:"Good",Location:"Hybrid",Language:"DE","date:Posted on:start":ago(4),"date:Found on:start":ago(1),"date:Deadline:start":ago(-9),"Docs needed":"[\"CV\",\"Anschreiben\"]","Fit notes":"Why: software for executive teams, structured workflows, German and English.<br />Gap: design system ownership expected.",Status:"New match"},
+ {url:"demo-5",Companies:"Tideworks Energy","Company type":"climate","Job title":"Product Designer (AI x Energy)","Match score":72,Fit:"Good",Location:"On-site",Language:"EN","date:Found on:start":ago(0),"Fit notes":"Why: AI product for professionals, fast prototyping, small product team. Watchlist.<br />Gap: on-site in Berlin four days a week.",Status:"New match"},
+ {url:"demo-6",Companies:"Nordpath Mobility","Company type":"mobility, internal tools","Job title":"UX Designer, Operations Tools","Match score":68,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(8),"date:Found on:start":ago(0),"Docs needed":"[\"CV\"]","Fit notes":"Why: internal tools with complex workflows, workshops with operations teams.<br />Gap: focus on data-heavy interfaces.",Status:"New match"},
+ {url:"demo-7",Companies:"Mapleform","Company type":"B2C","Job title":"Product Designer, Growth","Match score":61,Fit:"Partial",Location:"Remote",Language:"EN","date:Found on:start":ago(1),"Fit notes":"Why: prototyping and testing ideas quickly, remote within the EU.<br />Gap: growth and A/B testing focus.",Status:"New match"},
+ {url:"demo-8",Companies:"Orbitly","Company type":"B2B SaaS","Job title":"Senior Product Designer","Match score":54,Fit:"Partial",Location:"Hybrid",Language:"EN","date:Posted on:start":ago(11),"date:Found on:start":ago(1),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: B2B collaboration tool, research with business users.<br />Gap: Senior level.",Status:"New match"}
+];
+const tracker=[
+ {url:"demo-11",Companies:"Fernlake","Company type":"B2B SaaS","Job title":"Product Designer, Platform","Match score":84,Fit:"Good",Location:"Hybrid",Status:"1st round interviewing","date:Application date:start":ago(9),"date:Posted on:start":ago(16)},
+ {url:"demo-12",Companies:"Copperleaf Insurance","Company type":"insurtech","Job title":"UX Designer","Match score":71,Fit:"Good",Location:"Remote",Status:"Applied","date:Application date:start":ago(2),"date:Posted on:start":ago(6)},
+ {url:"demo-13",Companies:"Halden Analytics","Company type":"AI, B2B","Job title":"Product Designer, AI Insights","Match score":79,Fit:"Good",Location:"Hybrid",Status:"Ready to send"},
+ {url:"demo-14",Companies:"Pinewood Learning","Company type":"edtech","Job title":"Product Designer","Match score":66,Fit:"Partial",Location:"Remote",Status:"To tailor"},
+ {url:"demo-15",Companies:"Sparrow Logistics","Company type":"B2B logistics","Job title":"UX/UI Designer","Match score":63,Fit:"Partial",Location:"On-site",Status:"Rejected","date:Application date:start":ago(20)}
+];
+const work={"B2B SaaS, AI":["Design AI features that help teams plan and review work","Run interviews and usability tests with customers","Prototype ideas quickly and test them before building"],"healthtech":["Design booking and patient journeys on web","Make accessibility part of every release","Test flows with patients and clinic staff"],"fintech":["Design account opening and onboarding flows","Work with compliance to keep flows clear and correct","Run research with new customers"],"B2B SaaS":["Design complex workflows for business users","Work closely with product managers and engineers","Contribute to the design system"],"climate":["Design tools for installers and energy professionals","Turn AI output into clear, checkable suggestions","Prototype and test with field teams"]};
+const details=r=>{const w=work[r["Company type"]]||["Design end-to-end product flows","Run research with users","Prototype and test ideas with the team"];
+ return `## Posting details (saved ${new Date(r["date:Found on:start"]||ago(3)).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})})\nExample posting for this demo; the real app saves each posting in its own words in case it goes offline.\n\n**Role:** ${r["Job title"]}, ${r.Companies} (example company).\n**Location:** Berlin, ${String(r.Location||"hybrid").toLowerCase()}.\n**Contract:** full-time, permanent.\n**Salary:** not stated.\n\n**What you'd do**\n${w.map(x=>"- "+x).join("\n")}\n\n**Must-haves**\n- 3+ years in product or UX design\n- Experience with user research and testing\n- English; German is a plus\n\n**How to apply**\n- CV and portfolio link through the company's careers page`};
+const pick=v=>String(v||"");
+const find=id=>inbox.find(r=>r.url===id)||tracker.find(r=>r.url===id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const api={
+ async callTool(server,tool,input){await sleep(120);
+  if(tool==="notion-query-data-sources"){const v=pick(input&&input.data&&input.data.view_url);
+   if(v.includes("demo-inbox"))return {payload:{results:inbox.filter(r=>r.Status==="New match").sort((a,b)=>b["Match score"]-a["Match score"]).map(r=>({...r}))}};
+   return {payload:{results:tracker.map(r=>({...r}))}}}
+  if(tool==="notion-update-page"){const r=find(input.page_id);if(r)Object.assign(r,input.properties||{});return {payload:{ok:true}}}
+  if(tool==="notion-move-pages"){for(const id of input.page_or_database_ids){const toTracker=pick(input.new_parent.data_source_id)==="demo-tracker";
+    const from=toTracker?inbox:tracker,to=toTracker?tracker:inbox,i=from.findIndex(r=>r.url===id);if(i>=0)to.unshift(from.splice(i,1)[0])}return {payload:{ok:true}}}
+  if(tool==="notion-fetch"){const r=find(input.id);return {payload:{text:"<content>"+(r?details(r):"")+"</content>"}}}
+  return {payload:{}}},
+ watchTool(){return ()=>{}},async invalidate(){},async describeTool(){return {}}
+};
+window.claude={use:async n=>n==="mcp"?api:null};
+})();
+
+</script>
+<script>
+{
+const TRIGGER="";
+const STAGES=[["To tailor",["To tailor"],"s-tailor"],["Ready to send",["Ready to send"],"s-ready"],["Applied",["Applied"],""],["Interviewing",["1st round interviewing","2nd round interviewing","3rd round interviewing"],"s-int"],["Offer",["Job offer"],"s-offer"],["Prospect",["Prospect"],"s-pro"],["Rejected",["Rejected","Rejected myself"],"s-rej"],["Skipped",["Skipped"],"s-rej"]];
+const OPEN=STAGES.slice(0,5).flatMap(s=>s[1]);
+const ALL_ST=["Prospect","To tailor","Ready to send","Applied","1st round interviewing","2nd round interviewing","3rd round interviewing","Job offer","Rejected","Rejected myself","Skipped"];let mode="open",afilter="All";
+const $=id=>document.getElementById(id);
+const clean=s=>String(s??"").replace(/<br\s*\/?>/gi,"\n").replace(/\[([^\]]*)\]\((?:https?:)?[^)]*\)/g,"$1").replace(/\\([*_#\[\]()`~>-])/g,"$1").trim();
+const keep=s=>String(s??"").replace(/<br\s*\/?>/gi," ").replace(/\\([*_#\[\]()`~>-])/g,"$1");
+const esc=s=>clean(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
+let mcp=null,matches=[],pipe=[],filter="All",pfilter="All",acted={};
+const details={};
+
+function say(t){const m=$("msg");if(!t){m.hidden=true;return}m.hidden=false;m.textContent=t}
+function posted(s){if(!s)return `<span class="pdate">Posted date not shown</span>`;const [y,mo,d]=String(s).slice(0,10).split("-").map(Number);const t=new Date();const days=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,mo-1,d))/864e5);
+  const rel=days<=0?"today":days===1?"yesterday":days+" days ago";return `<span class="pdate${days<=3?" fresh":""}">Posted <b>${esc(rel)}</b> · ${esc(fmtDate(s))}</span>`}
+function fmtDate(s){if(!s)return"";const [y,mo,d]=String(s).slice(0,10).split("-").map(Number);if(!y)return"";return new Date(y,mo-1,d).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+function rowsOf(res){
+  let p=res&&res.payload;
+  if(typeof p==="string"){try{p=JSON.parse(p)}catch(e){p=null}}
+  if(!p&&res&&Array.isArray(res.content)){for(const b of res.content){if(b.type==="text"){try{p=JSON.parse(b.text);break}catch(e){}}}}
+  return (p&&Array.isArray(p.results))?p.results:[];
+}
+function errText(e){
+  const s=e&&e.server?e.server:"Notion";
+  const raw=JSON.stringify(e&&e.result||"")+" "+(e&&e.message||"");
+  if(/usage_limit|usage limit/i.test(raw))return "Notion's free query allowance is used up for now. It resets within about half an hour; nothing is lost.";
+  if(e&&e.code==="tool_error")return s+" couldn't load this just now. Try again in a few minutes.";
+  switch(e&&e.code){
+    case"needs_reauth":return s+" needs reconnecting: claude.ai Settings, Connectors.";
+    case"server_not_connected":case"selection_required":return s+" isn't connected here. Check claude.ai Settings, Connectors.";
+    case"not_in_manifest":case"approval_required":return "This page needs your OK to use "+s+". Press Refresh to be asked again.";
+    case"blocked_by_policy":return s+" isn't available to this page.";
+    case"server_unavailable":return s+" didn't answer. Try Refresh in a moment.";
+    case"held_export":return e.message||"Connectors can't run on this copy of the page.";
+    default:return "Something went wrong talking to "+s+". Try Refresh in a few minutes.";
+  }
+}
+const qMatches={data:{mode:"view",view_url:"view://demo-inbox",page_size:100,filter_properties:"visible"}};
+const APPS_DS="demo-tracker",INBOX_DS="demo-inbox";
+const qPipe={data:{mode:"view",view_url:"view://demo-tracker",page_size:100,filter_properties:"visible"}};
+
+/* ---------- saved posting details ---------- */
+function pageText(res){
+  let p=res&&res.payload,t="";
+  if(p&&typeof p==="object"&&typeof p.text==="string")t=p.text;
+  else if(typeof p==="string")t=p;
+  else if(res&&Array.isArray(res.content))t=res.content.filter(b=>b.type==="text").map(b=>b.text).join("\n");
+  if(t&&t.trim().startsWith("{")){try{const j=JSON.parse(t);if(typeof j.text==="string")t=j.text}catch(e){}}
+  const a=t.indexOf("<content>"),b=t.lastIndexOf("</content>");
+  if(a>=0&&b>a)t=t.slice(a+9,b);
+  const i=t.indexOf("## Posting details");
+  return i>=0?t.slice(i):"";
+}
+function inline(el,str){
+  const re=/\*\*(.+?)\*\*|\[([^\]]+)\]\((https:\/\/[^)\s]+)\)|<[^>]+>/g;let last=0,m;
+  while((m=re.exec(str))){
+    if(m.index>last)el.append(keep(str.slice(last,m.index)));
+    if(m[1]!==undefined){const b=document.createElement("strong");b.textContent=clean(m[1]);el.append(b)}
+    else if(m[2]!==undefined){const a=document.createElement("a");a.href=m[3];a.target="_blank";a.rel="noopener";a.textContent=clean(m[2]);el.append(" ",a)}
+    last=re.lastIndex;
+  }
+  if(last<str.length)el.append(keep(str.slice(last)));
+}
+function renderMd(box,md){
+  box.textContent="";let ul=null;
+  for(const raw of md.split("\n")){
+    const line=raw.replace(/\t/g,"").trimEnd();
+    if(!line.trim()){ul=null;continue}
+    let m;
+    if((m=line.match(/^##\s+(.*)/))){ul=null;const h=document.createElement("h3");inline(h,m[1]);box.append(h)}
+    else if((m=line.match(/^#{3,6}\s+(.*)/))){ul=null;const h=document.createElement("h4");inline(h,m[1]);box.append(h)}
+    else if((m=line.match(/^\s*[-*]\s+(.*)/))){if(!ul){ul=document.createElement("ul");box.append(ul)}const li=document.createElement("li");inline(li,m[1]);ul.append(li)}
+    else{ul=null;const p=document.createElement("p");inline(p,line.trim());box.append(p)}
+  }
+}
+async function toggleDetails(btn){
+  const item=btn.closest(".item"),box=item.querySelector(".det"),url=item.dataset.u;
+  const open=btn.getAttribute("aria-expanded")==="true";
+  btn.setAttribute("aria-expanded",String(!open));box.hidden=open;
+  if(open)return;
+  if(details[url]!==undefined){details[url]?renderMd(box,details[url]):showNone(box,url);return}
+  box.textContent="Loading saved details…";
+  try{const res=await mcp.callTool("Notion","notion-fetch",{id:url},{cache:{staleTime:600000,gcTime:3600000}});
+    details[url]=pageText(res);details[url]?renderMd(box,details[url]):showNone(box,url)}
+  catch(e){box.textContent=errText(e)}
+}
+function showNone(box,url){box.textContent="";const p=document.createElement("p");p.className="none";p.textContent="No saved details yet for this job. ";const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent="Open it in Notion";p.append(a);box.append(p)}
+
+/* ---------- views ---------- */
+function chips(id,opts,cur){$(id).innerHTML=opts.map(o=>`<button class="chip" data-f="${o}" aria-pressed="${o===cur}">${o}</button>`).join("")}
+function renderFilters(){chips("filters",["All","Good","Partial","Stretch","Remote","Hybrid","On-site"],filter);chips("pfilters",["All",...(mode==="open"?STAGES.slice(0,5):STAGES).map(s=>s[0])],mode==="open"?pfilter:afilter)}
+function ring(sc,fit){
+  const n=Number(sc),has=sc!==null&&sc!==undefined&&sc!==""&&!isNaN(n),v=has?Math.max(0,Math.min(100,n)):0;
+  const C=2*Math.PI*21,col=fit==="Partial"?"var(--lav)":fit==="Stretch"?"#8a8a8a":"var(--lime)";
+  return `<div class="ring" role="img" aria-label="${has?`Match ${v} percent${fit?", "+esc(fit)+" fit":""}`:"No score yet"}"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="21" class="trk"/>${has?`<circle cx="25" cy="25" r="21" class="val" style="stroke:${col}" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}"/>`:""}</svg><span>${has?esc(v):"–"}</span></div>${has&&fit?`<span class="fit ${esc(fit)}">${esc(fit)}</span>`:""}`;
+}
+function detBtn(){return `<button class="btn sm" data-det aria-expanded="false">Details</button>`}
+function renderMatches(){
+  const open=matches.filter(r=>!acted[r.url]).length;
+  $("cnt-m").textContent=open?String(open):"";
+  const last=matches.map(r=>r["date:Found on:start"]).filter(Boolean).sort().pop();
+  $("subline").textContent=matches.length?`${open} waiting for you${last?" · newest found "+fmtDate(last):""}`:"No new matches right now. The scout runs every morning at 6:44.";
+  const list=matches.filter(r=>filter==="All"||r.Fit===filter||r.Location===filter);
+  if(!list.length){$("slips").innerHTML=`<p class="empty">${matches.length?"Nothing in this filter.":"All caught up. New matches arrive after the next scan."}</p>`;return}
+  $("slips").innerHTML=list.map(r=>{
+    const a=acted[r.url],link=safeUrl(r["Link to job"]),dl=r["date:Deadline:start"];
+    let docs=r["Docs needed"];try{if(typeof docs==="string")docs=JSON.parse(docs)}catch(e){docs=[docs]}
+    return `<article class="item${a?" done":""}" data-u="${esc(r.url)}"><div class="main">
+      <div class="sc">${ring(r["Match score"],r.Fit)}</div>
+      <div>
+        <div class="co">${esc(r.Companies)}${r["Company type"]?" · "+esc(r["Company type"]):""}</div>
+        <h2 class="ti">${esc(r["Job title"])}</h2>
+        <div class="meta">${posted(r["date:Posted on:start"])}${r.Location?`<span><b>${esc(r.Location)}</b></span>`:""}${r.Language?`<span>${esc(r.Language)}</span>`:""}${dl?`<span>Deadline <b>${esc(fmtDate(dl))}</b></span>`:""}${Array.isArray(docs)&&docs.length?`<span>${esc(docs.join(", "))}</span>`:""}${r["date:Found on:start"]?`<span>Found ${esc(fmtDate(r["date:Found on:start"]))}</span>`:""}</div>
+        ${r["Fit notes"]?`<p class="why">${esc(r["Fit notes"])}</p>`:""}
+      </div>
+      <div class="act">${a?`<span class="state">${a==="To tailor"?"Added to tracker":"Skipped"}</span><button class="btn sm" data-act="New match">Undo</button>`:
+        `<button class="btn pri" data-act="To tailor">Apply</button><button class="btn" data-act="Skipped">Skip</button>`}
+        ${detBtn()}${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Posting</a>`:""}</div>
+    </div><div class="det" hidden></div></article>`}).join("");
+}
+function stageOf(st){return STAGES.find(s=>s[1].includes(st))||["",[],""]}
+function renderPipe(){
+  const jobs=pipe.filter(r=>clean(r.Companies)||clean(r["Job title"]));
+  const open=jobs.filter(r=>OPEN.includes(r.Status));
+  $("cnt-p").textContent=open.length?String(open.length):"";$("cnt-a").textContent=jobs.length?String(jobs.length):"";
+  const now=new Date(),day=(now.getDay()+6)%7,mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-day);
+  const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  const wk=jobs.filter(r=>(r["date:Application date:start"]||"")>=ymd(mon)).length;
+  $("wk").textContent=wk;$("wkbar").style.width=Math.min(100,wk/10*100)+"%";
+  $("ptitle").textContent=mode==="open"?"In progress: jobs that still need you or are waiting for an answer.":"Everything you've tracked, including closed jobs.";
+  const base=mode==="open"?open:jobs,f=mode==="open"?pfilter:afilter;
+  const order=r=>STAGES.findIndex(s=>s[1].includes(r.Status));
+  const byDate=(a,b)=>String(b["date:Application date:start"]||"").localeCompare(String(a["date:Application date:start"]||""));
+  const rows=base.filter(r=>f==="All"||stageOf(r.Status)[0]===f).sort(mode==="open"?((a,b)=>order(a)-order(b)||byDate(a,b)):byDate);
+  if(!rows.length){$("plist").innerHTML=`<p class="empty">${base.length?"Nothing in this stage.":"Nothing here yet."}</p>`;return}
+  $("plist").innerHTML=rows.map(r=>{const l=safeUrl(r["Link to job"]),sg=stageOf(r.Status),ad=r["date:Application date:start"],closed=!OPEN.includes(r.Status);
+    const sc=r["Match score"];
+    return `<article class="item prow${closed?" closed":""}" data-u="${esc(r.url)}"><div class="main">
+      <div class="sc">${ring(sc,r.Fit)}</div>
+      <div><div class="co">${esc(r.Companies)}</div><h2 class="ti">${esc(r["Job title"])}</h2>
+        <div class="meta"><label class="stw"><span class="vh">Status for ${esc(r.Companies)}</span><select class="st sel ${sg[2]}" data-status>${ALL_ST.map(o=>`<option${o===r.Status?" selected":""}>${o}</option>`).join("")}</select></label>${ad?`<span>Applied ${esc(fmtDate(ad))}</span>`:""}${r["date:Posted on:start"]?`<span>Posted ${esc(fmtDate(r["date:Posted on:start"]))}</span>`:""}</div></div>
+      <div class="act">${detBtn()}${l?`<a href="${esc(l)}" target="_blank" rel="noopener">Posting</a>`:""}</div>
+    </div><div class="det" hidden></div></article>`}).join("");
+}
+
+function route(){
+  const h=location.hash,v=h==="#open"||h==="#pipeline"?"open":h==="#all"?"all":"matches";
+  $("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v==="matches";
+  for(const id of ["nav-matches","nav-open","nav-all"])$(id).removeAttribute("aria-current");
+  $("nav-"+v).setAttribute("aria-current","page");
+  if(v!=="matches"){mode=v;renderFilters();renderPipe()}
+}
+
+async function setStatus(url,status){
+  const r=matches.find(x=>x.url===url);if(!r)return;
+  const prev=acted[url];acted[url]=status==="New match"?undefined:status;renderMatches();
+  const upd=st=>mcp.callTool("Notion","notion-update-page",{page_id:url,command:"update_properties",properties:{Status:st}});
+  const move=ds=>mcp.callTool("Notion","notion-move-pages",{page_or_database_ids:[url],new_parent:{type:"data_source_id",data_source_id:ds},missing_properties:"omit"});
+  try{
+    if(status==="To tailor"){await move(APPS_DS);await upd("To tailor");say(clean(r.Companies)+" is now in the tracker as To tailor. In the real app, Apply also opens the job posting.");setTimeout(()=>say(""),5000)}
+    else if(status==="Skipped"){await upd("Skipped");say("")}
+    else if(prev==="To tailor"){await move(INBOX_DS);await upd("New match");say("")}
+    else{await upd("New match");say("")}
+    mcp.invalidate("Notion","notion-query-data-sources").catch(()=>{});
+    if(status==="To tailor"||prev==="To tailor"){try{pipe=rowsOf(await mcp.callTool("Notion","notion-query-data-sources",qPipe,{cache:{refresh:true}}));renderPipe()}catch(e){}}
+  }catch(e){acted[url]=prev;renderMatches();say("Couldn't update "+(clean(r.Companies)||"this job")+". "+errText(e))}
+}
+
+$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;renderFilters();renderMatches()});
+$("pfilters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;if(mode==="open")pfilter=b.dataset.f;else afilter=b.dataset.f;renderFilters();renderPipe()});
+$("plist").addEventListener("change",async e=>{
+  const sel=e.target.closest("[data-status]");if(!sel||!mcp)return;
+  const url=sel.closest(".item").dataset.u,r=pipe.find(x=>x.url===url);if(!r)return;
+  const prev=r.Status,prevDate=r["date:Application date:start"],status=sel.value;
+  const props={Status:status};
+  if(status==="Applied"&&!prevDate){const d=new Date();props["date:Application date:start"]=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;props["date:Application date:is_datetime"]=0}
+  sel.classList.add("saving");sel.disabled=true;
+  try{await mcp.callTool("Notion","notion-update-page",{page_id:url,command:"update_properties",properties:props});
+    r.Status=status;if(props["date:Application date:start"])r["date:Application date:start"]=props["date:Application date:start"];
+    say((r.Companies?clean(r.Companies)+": ":"")+"status set to "+status+".");setTimeout(()=>say(""),3000);
+    mcp.invalidate("Notion","notion-query-data-sources").catch(()=>{});
+    renderPipe();renderMatches()}
+  catch(err){r.Status=prev;sel.value=prev;sel.classList.remove("saving");sel.disabled=false;say("Couldn't change the status of "+(clean(r.Companies)||"this job")+". "+errText(err))}
+});
+for(const id of ["slips","plist"])$(id).addEventListener("click",e=>{
+  const d=e.target.closest("[data-det]");if(d){if(mcp)toggleDetails(d);return}
+  const b=e.target.closest("[data-act]");if(!b||!mcp)return;const u=b.closest(".item").dataset.u;
+    setStatus(u,b.dataset.act)});
+$("refresh").addEventListener("click",async()=>{if(!mcp)return;say("Refreshing…");try{
+  const [a,b]=await Promise.all([mcp.callTool("Notion","notion-query-data-sources",qMatches,{cache:{refresh:true}}),mcp.callTool("Notion","notion-query-data-sources",qPipe,{cache:{refresh:true}})]);
+  matches=rowsOf(a);pipe=rowsOf(b);acted={};for(const k in details)delete details[k];renderMatches();renderPipe();say("")}catch(e){say(errText(e))}});
+$("scan").addEventListener("click",()=>say("In the real app, this starts the agent: it searches job boards, LinkedIn job pages and saved companies, then adds new matches here. This demo uses example data."));
+$("settings").addEventListener("click",()=>say("In the real app, this opens the agent's settings: my profile, the scoring rubric, the companies to watch and a never-show-me list."));
+addEventListener("hashchange",route);
+renderFilters();route();
+(async()=>{const b=$("install");let d=null,st="none";try{d=await window.claude?.use("desktop");if(d&&d.fs)return;if(d&&d.install)st=await d.install.state()}catch(e){}
+  if(st!=="available"&&st!=="installed")return;
+  try{
+  if(st==="available"){b.hidden=false;b.onclick=async()=>{try{await d.install.request();say("Installing. Job scout will open in its own window.")}catch(e){say("Install didn't finish. You can try again from this button.")}}}
+  else if(st==="installed"&&d.install.open){b.hidden=false;b.textContent="Open app";b.onclick=()=>d.install.open()}}catch(e){}})();
+
+(async()=>{
+  try{mcp=await window.claude?.use("mcp")}catch(e){mcp=null}
+  if(!mcp){$("subline").textContent="Open this page on claude.ai to connect it to your Notion tracker.";$("slips").innerHTML='<p class="empty">Not connected.</p>';return}
+  try{const [a,b]=await Promise.all([mcp.callTool("Notion","notion-query-data-sources",qMatches),mcp.callTool("Notion","notion-query-data-sources",qPipe)]);
+    matches=rowsOf(a);pipe=rowsOf(b);renderMatches();renderPipe()}catch(e){$("subline").textContent=errText(e)}
+  const onM=ev=>{if(ev.type==="data"){matches=rowsOf(ev.result);renderMatches();say("")}else{const c=ev.error&&ev.error.code;if(["needs_reauth","server_not_connected","blocked_by_policy","approval_required","not_in_manifest"].includes(c)){matches=[];renderMatches()}$("subline").textContent=errText(ev.error)}};
+  const onP=ev=>{if(ev.type==="data"){pipe=rowsOf(ev.result);renderPipe()}};
+  window.__w1=mcp.watchTool("Notion","notion-query-data-sources",qMatches,onM,{refetchInterval:900000});
+  window.__w2=mcp.watchTool("Notion","notion-query-data-sources",qPipe,onP,{refetchInterval:900000});
+})();
+}
+</script>
+</body>
+</html>
