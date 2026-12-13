@@ -31,7 +31,6 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
 .wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,20px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pdate{color:var(--mut,#9a9a9a)}.pdate.fresh,.pdate.fresh b{color:var(--hi);font-weight:600}
-.demo{margin:16px 0 0;font-size:13px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -75,7 +74,7 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
     </nav>
   </div>
 </header>
-<div class="wrap"><p class="demo">Demo with example data. Nothing is saved; reload the page to start over.</p><div class="note" id="msg" role="status" hidden></div></div>
+<div class="wrap"><div class="note" id="msg" role="status" hidden></div></div>
 
 <style>
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 8px}
