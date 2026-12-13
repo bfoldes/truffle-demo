@@ -36,7 +36,7 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
 .sub{font-size:15px;color:var(--mut);margin:6px 0 0;font-weight:400}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .pill{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:500;font-size:14px;display:inline-flex;align-items:center;text-decoration:none!important}
-.pill:hover{border-color:var(--mid)}.pill[aria-current=page]{background:var(--hi);border-color:var(--hi);color:var(--dark)}
+.pill:hover{border-color:var(--mid)}
 .pill.pri{background:var(--lime);border-color:var(--lime);color:var(--dark)}
 .tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:24px;margin-bottom:20px;position:relative}
 .tabs a{min-height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:19px;color:var(--ink);font-size:14px;text-decoration:none!important}
@@ -56,7 +56,7 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
       <div class="acts">
         <button class="pill pri" id="scan" title="Runs Truffle now">Scan now</button>
         <button class="pill" id="refresh">Refresh</button>
-        <a class="pill" href="#settings" id="nav-settings">Settings</a>
+        <button class="pill" id="nav-settings" aria-haspopup="dialog">Settings</button>
         <button class="pill" id="install" hidden>Install as app</button>
       </div>
     </div>
@@ -143,7 +143,7 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
   <p class="tip">Apply opens the posting and adds the job to your tracker as “To tailor”. Then type <b>/apply queue</b> in your CV + Linkedin + Portfolio project to get the tailored CVs.</p>
 </main>
 <style>
-.sv{margin:28px 0 96px;display:grid;gap:16px}
+.sv{margin:28px 0 0;display:grid;gap:16px}
 .sv-intro{font-size:15px;color:var(--mut);font-weight:400;margin:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
 .card h2{font-size:19px;color:var(--hi);margin:0 0 4px}
@@ -185,10 +185,23 @@ textarea{width:100%;min-height:180px;padding:10px 12px;line-height:1.55;resize:v
 .wl-add input{flex:1 1 180px}
 .wl-sum{font-size:13px;color:var(--mut);font-weight:400;margin:0 0 6px}
 @media(max-width:760px){.card{padding:18px}.add input{width:150px}}
+#setdlg{width:min(880px,calc(100vw - 32px));max-height:min(90vh,1000px);padding:0;border:1px solid var(--line2);border-radius:24px;background:var(--bg);color:var(--ink);box-shadow:0 24px 64px rgba(58,39,24,.28);overflow:hidden}
+#setdlg[open]{display:flex;flex-direction:column}
+#setdlg::backdrop{background:rgba(43,29,20,.42)}
+.dlg-head{display:flex;align-items:center;gap:16px;padding:18px 20px 16px 28px;border-bottom:1px solid var(--line);background:var(--bg)}
+.dlg-head h2{font-family:var(--deco);font-size:26px;font-weight:400;color:var(--hi);margin:0}
+.dlg-head .close{margin-left:auto}.dlg-msg{flex:1;margin:0;font-size:14px;color:var(--mut);font-weight:400;text-align:right}
+.close{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:22px;border:1px solid var(--line2);background:var(--card);color:var(--hi)}.close:hover{border-color:var(--hi);background:#FFFFFF}
+.dlg-body{overflow-y:auto;padding:4px 28px 28px;overscroll-behavior:contain}
+.dlg-body .sv{margin:20px 0 0}
+body.dlg-open{overflow:hidden}
+@media(max-width:760px){#setdlg{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}.dlg-head{padding:14px 14px 12px 20px}.dlg-body{padding:4px 16px 24px}.dlg-msg{display:none}}
 </style>
-<main class="wrap" id="view-settings" hidden>
+<dialog id="setdlg" aria-labelledby="set-title" aria-describedby="set-desc">
+  <div class="dlg-head"><h2 id="set-title">Settings</h2><p class="dlg-msg" id="set-msg" role="status" aria-live="polite"></p><button type="button" class="close" id="set-close" aria-label="Close settings" title="Close settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="dlg-body">
   <div class="sv" id="sv">
-    <p class="sv-intro">In the real app, changes save to Notion right away and Truffle uses them from its next run. In this demo they last until you reload.</p>
+    <p class="sv-intro" id="set-desc">In the real app, changes save to Notion right away and Truffle uses them from its next run. In this demo they last until you reload.</p>
     <section class="card" aria-labelledby="h-look">
       <h2 id="h-look">What Truffle looks for</h2>
       <p class="hint">Remove an item with ×, or type a new one and press Enter.</p>
@@ -228,7 +241,8 @@ textarea{width:100%;min-height:180px;padding:10px 12px;line-height:1.55;resize:v
       <div class="row-end"><span class="err" id="pf-err" role="alert"></span><button class="save" id="pf-save" type="button">Save profile</button></div>
     </section>
   </div>
-</main>
+</div>
+</dialog>
 
 
 <script>
@@ -430,10 +444,10 @@ function renderPipe(){
 
 function route(){
   const h=location.hash,v=h==="#open"||h==="#pipeline"?"open":h==="#all"?"all":h==="#settings"?"settings":"matches";
-  $("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v!=="open"&&v!=="all";$("view-settings").hidden=v!=="settings";
-  for(const id of ["nav-matches","nav-open","nav-all","nav-settings"])$(id).removeAttribute("aria-current");
+  $("view-matches").hidden=v!=="matches";$("view-pipeline").hidden=v!=="open"&&v!=="all";
+  for(const id of ["nav-matches","nav-open","nav-all"])$(id).removeAttribute("aria-current");
   $("nav-"+v).setAttribute("aria-current","page");
-  if(v==="settings"){if(!setLoaded)loadSettings();return}
+  if(v==="settings"){history.replaceState(null,"","#matches");openSettings();return}
   if(v!=="matches"){if(mode!==v)limP=STEP;mode=v;renderFilters();renderPipe()}
 }
 
@@ -453,7 +467,7 @@ async function loadSettings(force){
     watch=rowsOf(b);setLoaded=true;
     const g=parseInt(prefs.weekly_goal&&prefs.weekly_goal.value,10);if(g>0){goal=g;if(typeof renderPipe==="function")renderPipe()}
     renderSettings()}
-  catch(e){$("sv").querySelector(".sv-intro").textContent=errText(e)}
+  catch(e){setSay(errText(e))}
 }
 async function savePref(key,value){
   const p=prefs[key];if(!p)throw new Error("missing setting "+key);
@@ -485,27 +499,33 @@ function drawScale(){
   $("scale-lab").innerHTML=`<span style="left:0">0</span><span style="left:${m}%">${m}</span><span style="left:${p}%">${p}</span><span style="left:${g}%">${g}</span><span style="left:${t}%">${t}</span><span style="left:100%">100</span>`;
   $("scale-key").innerHTML=seg.map(([a,b,c],i)=>`<span><i style="background:${c}"></i>${["Not kept","Stretch","Partial","Good","Top match"][i]}</span>`).join("");
 }
-const flash=t=>{say(t);setTimeout(()=>say(""),2500)};
-$("view-settings").addEventListener("click",async e=>{
+const setSay=t=>{$("set-msg").textContent=t};
+const flash=t=>{setSay(t);clearTimeout(flash.t);flash.t=setTimeout(()=>setSay(""),2500)};
+function openSettings(){const d=$("setdlg");if(d.open)return;if(!setLoaded)loadSettings();else renderSettings();d.showModal();document.body.classList.add("dlg-open");$("set-close").focus()}
+$("nav-settings").addEventListener("click",openSettings);
+$("set-close").addEventListener("click",()=>$("setdlg").close());
+$("setdlg").addEventListener("close",()=>{document.body.classList.remove("dlg-open");setSay("");$("nav-settings").focus()});
+$("setdlg").addEventListener("click",e=>{if(e.target===$("setdlg"))$("setdlg").close()});
+$("setdlg").addEventListener("click",async e=>{
   const rm=e.target.closest("[data-rm]");
   if(rm){const key=rm.closest("[data-key]").dataset.key,items=listOf(prefs[key].value),old=prefs[key].value;items.splice(+rm.dataset.rm,1);
     prefs[key].value=items.join("\n");renderSettings();
-    try{await savePref(key,items.join("\n"));flash("Saved.")}catch(err){prefs[key].value=old;renderSettings();say("Couldn't save. "+errText(err))}return}
+    try{await savePref(key,items.join("\n"));flash("Saved.")}catch(err){prefs[key].value=old;renderSettings();setSay("Couldn't save. "+errText(err))}return}
   const row=e.target.closest(".wl-row");if(!row)return;const w=watch.find(x=>x.url===row.dataset.u);if(!w)return;
   if(e.target.closest("[data-watch]")){const prev=w.Watching;w.Watching=prev==="__YES__"?"__NO__":"__YES__";renderSettings();
     try{await mcp.callTool("Notion","notion-update-page",{page_id:w.url,command:"update_properties",properties:{Watching:w.Watching}});flash(clean(w.Company)+(w.Watching==="__YES__"?" is watched again.":" is paused."))}
-    catch(err){w.Watching=prev;renderSettings();say("Couldn't save. "+errText(err))}}
+    catch(err){w.Watching=prev;renderSettings();setSay("Couldn't save. "+errText(err))}}
   if(e.target.closest("[data-prio]")){const prev=w.Priority;w.Priority=prev==="High"?"Normal":"High";renderSettings();
     try{await mcp.callTool("Notion","notion-update-page",{page_id:w.url,command:"update_properties",properties:{Priority:w.Priority}});flash(clean(w.Company)+": "+w.Priority.toLowerCase()+" priority.")}
-    catch(err){w.Priority=prev;renderSettings();say("Couldn't save. "+errText(err))}}
+    catch(err){w.Priority=prev;renderSettings();setSay("Couldn't save. "+errText(err))}}
 });
-$("view-settings").addEventListener("submit",async e=>{
+$("setdlg").addEventListener("submit",async e=>{
   const f=e.target.closest("[data-add]");if(!f)return;e.preventDefault();
   const key=f.dataset.add,inp=f.querySelector("input"),v=inp.value.trim();if(!v){inp.focus();return}
   const items=listOf(prefs[key].value);if(items.some(x=>x.toLowerCase()===v.toLowerCase())){inp.value="";return}
   const old=prefs[key].value;items.push(v);prefs[key].value=items.join("\n");renderSettings();
-  const again=$("view-settings").querySelector(`[data-add="${key}"] input`);if(again)again.focus();
-  try{await savePref(key,items.join("\n"));flash("Saved.")}catch(err){prefs[key].value=old;renderSettings();say("Couldn't save. "+errText(err))}
+  const again=$("setdlg").querySelector(`[data-add="${key}"] input`);if(again)again.focus();
+  try{await savePref(key,items.join("\n"));flash("Saved.")}catch(err){prefs[key].value=old;renderSettings();setSay("Couldn't save. "+errText(err))}
 });
 $("wl-add").addEventListener("submit",async e=>{
   e.preventDefault();const name=$("wl-name").value.trim(),url=$("wl-url").value.trim();$("wl-err").textContent="";
