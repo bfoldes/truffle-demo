@@ -53,7 +53,9 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
 .tabs a{min-height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:19px;color:var(--ink);font-size:14px;text-decoration:none!important}
 .tabs a[aria-current=page]{background:var(--hi);color:var(--dark)}
 .tabs .n{margin-left:6px;color:var(--mut)}.tabs a[aria-current=page] .n{color:#D6C2A8}
-.sniff{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 10px}.sniff[hidden]{display:none}.sniff img{width:40px;height:40px;flex:none}
+.sniff{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 10px}.sniff[hidden]{display:none}.sniff img{width:40px;height:40px;flex:none}.sniff-txt{display:grid;gap:1px}.sniff-txt b{font-weight:500;color:var(--hi)}.sniff-txt span{font-size:13px;color:var(--mut);font-weight:400}
+.item.just{border-color:var(--car);box-shadow:0 0 0 1px var(--car) inset}.newtag{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:9px;background:var(--car);color:#fff;font-size:10px;letter-spacing:.06em;vertical-align:1px}
+@media (prefers-reduced-motion:no-preference){.item.just{animation:justin .5s ease-out}@keyframes justin{from{opacity:0;transform:translateY(-6px)}}}
 .note{background:#EADBC6;border:1px solid var(--line2);color:var(--ink);padding:12px 16px;border-radius:12px;margin:18px 0 0;font-size:15px}
 .note[hidden]{display:none}
 .vt{font-size:15px;color:var(--mut);font-weight:400;margin:28px 0 0}
@@ -79,7 +81,7 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
     </nav>
   </div>
 </header>
-<div class="wrap"><div class="note sniff" id="sniff" role="status" hidden><img src="truffle-sniff.svg" alt="" width="40" height="40"><span>Sniffing out new jobs…</span></div><div class="note" id="msg" role="status" hidden></div></div>
+<div class="wrap"><div class="note sniff" id="sniff" role="status" hidden><img src="truffle-sniff.svg" alt="" width="40" height="40"><span class="sniff-txt"><b>Sniffing out new jobs…</b><span id="sniff-step"></span></span></div><div class="note" id="msg" role="status" hidden></div></div>
 
 <style>
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 8px}
@@ -305,6 +307,17 @@ const watch=[["Brightharbor Health","High","__YES__"],["Fernlake","High","__YES_
 const pick=v=>String(v||"");
 const find=id=>inbox.find(r=>r.url===id)||tracker.find(r=>r.url===id);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* Made-up jobs that "Scan now" finds, one batch per scan. */
+const scanPool=[
+ [{Companies:"Fennick","Company type":"B2B SaaS, AI","Job title":"Product Designer, AI Agents","Match score":94,Fit:"Top match",Location:"Hybrid","date:Posted on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: designing agent workflows for operations teams, research every sprint, prototyping with AI tools.<br />Gap: none major; show one AI case study."},
+  {Companies:"Marlow Health","Company type":"healthtech","Job title":"UX Designer, Clinic Software","Match score":81,Fit:"Top match",Location:"Remote","date:Posted on:start":ago(1),"Docs needed":"[\"CV\"]","Fit notes":"Why: scheduling and patient records for clinics, accessibility audits, testing with staff.<br />Gap: medical device rules are a plus."},
+  {Companies:"Oakline","Company type":"B2B SaaS","Job title":"Product Designer, Integrations","Match score":73,Fit:"Good",Location:"Hybrid","date:Posted on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: setup flows for connecting tools, close work with engineers, B2B research.<br />Gap: API and developer tools experience preferred."}],
+ [{Companies:"Brightloom","Company type":"climate","Job title":"Product Designer, Home Energy","Match score":89,Fit:"Top match",Location:"Hybrid","date:Posted on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: consumer app for home batteries, data made simple, research with households.<br />Gap: hardware product experience is a plus."},
+  {Companies:"Tallyhaus","Company type":"fintech","Job title":"UX Designer, Invoicing","Match score":66,Fit:"Partial",Location:"Remote","date:Posted on:start":ago(2),"Docs needed":"[\"CV\"]","Fit notes":"Why: invoicing for freelancers, clear forms and microcopy, small team.<br />Gap: accounting knowledge expected."}],
+ [{Companies:"Kitewell","Company type":"B2B SaaS, AI","Job title":"Product Designer, Research Tools","Match score":85,Fit:"Top match",Location:"Remote","date:Posted on:start":ago(0),"Docs needed":"[\"CV\",\"Portfolio link\"]","Fit notes":"Why: AI tools that summarise user interviews, built for researchers, remote within the EU.<br />Gap: none major."},
+  {Companies:"Stonebridge Bank","Company type":"fintech","Job title":"Product Designer, Mobile Banking","Match score":77,Fit:"Good",Location:"On-site","date:Posted on:start":ago(1),"Docs needed":"[\"CV\",\"Anschreiben\"]","Fit notes":"Why: mobile banking journeys, regular usability tests, German and English.<br />Gap: on-site in Berlin four days a week."}]
+];
+let scanN=0;
 const api={
  async callTool(server,tool,input){await sleep(120);
   if(tool==="notion-query-data-sources"){const v=pick(input&&input.data&&input.data.view_url);
@@ -316,6 +329,8 @@ const api={
   if(tool==="notion-update-page"){const r=find(input.page_id)||prefs.find(x=>x.url===input.page_id)||watch.find(x=>x.url===input.page_id);if(r)Object.assign(r,input.properties||{});return {payload:{ok:true}}}
   if(tool==="notion-move-pages"){for(const id of input.page_or_database_ids){const toTracker=pick(input.new_parent.data_source_id)==="demo-tracker";
     const from=toTracker?inbox:tracker,to=toTracker?tracker:inbox,i=from.findIndex(r=>r.url===id);if(i>=0)to.unshift(from.splice(i,1)[0])}return {payload:{ok:true}}}
+  if(tool==="truffle-scan"){await sleep(800);const batch=scanPool[scanN]||[];const added=batch.map((r,i)=>({url:`demo-scan-${scanN}-${i}`,Language:"EN",...r,"date:Found on:start":ago(0),Status:"New match"}));
+   scanN++;inbox.push(...added);return {payload:{added:added.map(r=>({url:r.url,Companies:r.Companies}))}}}
   if(tool==="notion-fetch"){const r=find(input.id);return {payload:{text:"<content>"+(r?details(r):"")+"</content>"}}}
   return {payload:{}}},
  watchTool(){return ()=>{}},async invalidate(){},async describeTool(){return {}}
@@ -335,7 +350,7 @@ const clean=s=>String(s??"").replace(/<br\s*\/?>/gi,"\n").replace(/\[([^\]]*)\]\
 const keep=s=>String(s??"").replace(/<br\s*\/?>/gi," ").replace(/\\([*_#\[\]()`~>-])/g,"$1");
 const esc=s=>clean(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
-let mcp=null,matches=[],pipe=[],filter="All",pfilter="All",acted={},limM=20,limP=20;const STEP=20;
+let justFound=new Set(),mcp=null,matches=[],pipe=[],filter="All",pfilter="All",acted={},limM=20,limP=20;const STEP=20;
 const moreBtn=(left,k)=>left>0?`<button class="more" data-more="${k}">Show ${Math.min(STEP,left)} more <span>${left} left</span></button>`:"";
 const details={};
 
@@ -429,15 +444,15 @@ function renderMatches(){
   $("cnt-m").textContent=open?String(open):"";
   const last=matches.map(r=>r["date:Found on:start"]).filter(Boolean).sort().pop();
   $("subline").textContent=matches.length?`${open} waiting for you${last?" · newest found "+fmtDate(last):""}`:"No new matches right now. Truffle runs every morning at 6:44.";
-  const list=matches.filter(r=>filter==="All"||r.Fit===filter||r.Location===filter);
+  const list=matches.filter(r=>filter==="All"||r.Fit===filter||r.Location===filter).sort((x,y)=>(justFound.has(y.url)?1:0)-(justFound.has(x.url)?1:0));
   if(!list.length){$("slips").innerHTML=`<p class="empty">${matches.length?"Nothing in this filter.":"All caught up. New matches arrive after the next scan."}</p>`;return}
   $("slips").innerHTML=list.slice(0,limM).map(r=>{
     const a=acted[r.url],link=safeUrl(r["Link to job"]),dl=r["date:Deadline:start"];
     let docs=r["Docs needed"];try{if(typeof docs==="string")docs=JSON.parse(docs)}catch(e){docs=[docs]}
-    return `<article class="item${a?" done":""}" data-u="${esc(r.url)}"><div class="main">
+    return `<article class="item${a?" done":""}${justFound.has(r.url)?" just":""}" data-u="${esc(r.url)}"><div class="main">
       <div class="sc">${ring(r["Match score"],r.Fit)}</div>
       <div>
-        <div class="co">${esc(r.Companies)}${r["Company type"]?" · "+esc(r["Company type"]):""}</div>
+        <div class="co">${justFound.has(r.url)?`<span class="newtag">New</span>`:""}${esc(r.Companies)}${r["Company type"]?" · "+esc(r["Company type"]):""}</div>
         <h2 class="ti">${esc(r["Job title"])}</h2>
         <div class="meta">${posted(r["date:Posted on:start"])}${r.Location?`<span><b>${esc(r.Location)}</b></span>`:""}${r.Language?`<span>${esc(r.Language)}</span>`:""}${dl?`<span>Deadline <b>${esc(fmtDate(dl))}</b></span>`:""}${Array.isArray(docs)&&docs.length?`<span>${esc(docs.join(", "))}</span>`:""}${r["date:Found on:start"]?`<span>Found ${esc(fmtDate(r["date:Found on:start"]))}</span>`:""}</div>
         ${r["Fit notes"]?`<p class="why">${esc(r["Fit notes"])}</p>`:""}
@@ -629,10 +644,24 @@ $("refresh").addEventListener("click",async()=>{if(!mcp)return;say("Refreshing�
   const [a,b]=await Promise.all([mcp.callTool("Notion","notion-query-data-sources",qMatches,{cache:{refresh:true}}),mcp.callTool("Notion","notion-query-data-sources",qPipe,{cache:{refresh:true}})]);
   matches=rowsOf(a);pipe=rowsOf(b);acted={};for(const k in details)delete details[k];renderMatches();renderPipe();say("")}catch(e){say(errText(e))}});
 let scanning=false;
-$("scan").addEventListener("click",()=>{if(scanning)return;scanning=true;
-  const b=$("scan");b.setAttribute("aria-busy","true");b.setAttribute("aria-disabled","true");say("");$("sniff").hidden=false;
-  setTimeout(()=>{$("sniff").hidden=true;scanning=false;b.removeAttribute("aria-busy");b.removeAttribute("aria-disabled");
-    say("In the real app, this starts Truffle: it searches job boards, LinkedIn job pages and saved companies, then adds new matches here. This demo uses example data.")},2600)});
+const SCAN_STEPS=["Checking job boards…","Checking LinkedIn job pages…","Checking your watched companies…","Scoring what it found…"];
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+$("scan").addEventListener("click",async()=>{if(scanning||!mcp)return;scanning=true;
+  const b=$("scan"),step=$("sniff-step");b.setAttribute("aria-busy","true");b.setAttribute("aria-disabled","true");say("");
+  let k=0;step.textContent=SCAN_STEPS[0];$("sniff").hidden=false;
+  const tick=setInterval(()=>{k=Math.min(k+1,SCAN_STEPS.length-1);step.textContent=SCAN_STEPS[k]},1400);
+  let added=[],err=null;
+  try{const [res]=await Promise.all([mcp.callTool("Notion","truffle-scan",{}),wait(5600)]);added=(res&&res.payload&&res.payload.added)||[];
+    if(added.length){matches=rowsOf(await mcp.callTool("Notion","notion-query-data-sources",qMatches,{cache:{refresh:true}}));
+      justFound=new Set(added.map(r=>r.url));filter="All";limM=STEP;renderFilters();
+      if(location.hash&&location.hash!=="#matches")location.hash="#matches";renderMatches()}}
+  catch(e){err=e}
+  clearInterval(tick);$("sniff").hidden=true;scanning=false;b.removeAttribute("aria-busy");b.removeAttribute("aria-disabled");
+  if(err){say(errText(err));return}
+  const names=added.map(r=>clean(r.Companies));
+  if(!added.length){say("No new matches this time. Truffle checks again tomorrow at 6:44.");setTimeout(()=>say(""),6000);return}
+  say(`Found ${added.length} new ${added.length===1?"match":"matches"}: ${names.length>1?names.slice(0,-1).join(", ")+" and "+names[names.length-1]:names[0]}.`);setTimeout(()=>say(""),6000);
+  const first=$("slips").querySelector(".item.just");if(first)first.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})});
 addEventListener("hashchange",route);
 renderFilters();route();
 (async()=>{const b=$("install");let d=null,st="none";try{d=await window.claude?.use("desktop");if(d&&d.fs)return;if(d&&d.install)st=await d.install.state()}catch(e){}
