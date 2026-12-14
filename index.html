@@ -12,7 +12,10 @@
 <meta property="og:url" content="https://bfoldes.github.io/truffle-demo/">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#F6EEE2">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23B07A3E' d='M16 2C17 11 21 15 30 16C21 17 17 21 16 30C15 21 11 17 2 16C11 15 15 11 16 2Z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="truffle-app-icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="truffle-app-icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="truffle-app-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -39,16 +42,18 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
 .top::before{content:"";position:absolute;inset:-40% -10% auto auto;width:520px;height:320px;background:radial-gradient(closest-side,rgba(217,160,102,.16),transparent);pointer-events:none}
 .bar1{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding:26px 0 18px;position:relative}
 .ttl{font-size:clamp(26px,3.4vw,34px);line-height:1.15;color:var(--hi)}
-.ttl i{font-style:normal;color:var(--car)}
+.ttl{display:flex;align-items:center;gap:.22em}
+.ttl .logo{height:28px;width:28px;flex:none;display:block}
 .sub{font-size:15px;color:var(--mut);margin:6px 0 0;font-weight:400}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .pill{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:500;font-size:14px;display:inline-flex;align-items:center;text-decoration:none!important}
 .pill:hover{border-color:var(--mid)}
-.pill.pri{background:var(--lime);border-color:var(--lime);color:var(--dark)}
+.pill.pri{background:var(--lime);border-color:var(--lime);color:var(--dark)}.pill[aria-disabled=true]{opacity:.6;cursor:progress}
 .tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:24px;margin-bottom:20px;position:relative}
 .tabs a{min-height:38px;display:inline-flex;align-items:center;padding:0 16px;border-radius:19px;color:var(--ink);font-size:14px;text-decoration:none!important}
 .tabs a[aria-current=page]{background:var(--hi);color:var(--dark)}
 .tabs .n{margin-left:6px;color:var(--mut)}.tabs a[aria-current=page] .n{color:#D6C2A8}
+.sniff{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 10px}.sniff[hidden]{display:none}.sniff img{width:40px;height:40px;flex:none}
 .note{background:#EADBC6;border:1px solid var(--line2);color:var(--ink);padding:12px 16px;border-radius:12px;margin:18px 0 0;font-size:15px}
 .note[hidden]{display:none}
 .vt{font-size:15px;color:var(--mut);font-weight:400;margin:28px 0 0}
@@ -57,7 +62,7 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
   <div class="wrap">
     <div class="bar1">
       <div>
-        <h1 class="ttl" id="headline">Truffle <i aria-hidden="true">✦</i></h1>
+        <h1 class="ttl" id="headline">Truffle<img class="logo" src="truffle-icon.svg" alt="" width="28" height="28"></h1>
         <p class="sub" id="subline">Loading…</p>
       </div>
       <div class="acts">
@@ -74,7 +79,7 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
     </nav>
   </div>
 </header>
-<div class="wrap"><div class="note" id="msg" role="status" hidden></div></div>
+<div class="wrap"><div class="note sniff" id="sniff" role="status" hidden><img src="truffle-sniff.svg" alt="" width="40" height="40"><span>Sniffing out new jobs…</span></div><div class="note" id="msg" role="status" hidden></div></div>
 
 <style>
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0 8px}
@@ -623,7 +628,11 @@ for(const id of ["slips","plist"])$(id).addEventListener("click",e=>{
 $("refresh").addEventListener("click",async()=>{if(!mcp)return;say("Refreshing…");try{
   const [a,b]=await Promise.all([mcp.callTool("Notion","notion-query-data-sources",qMatches,{cache:{refresh:true}}),mcp.callTool("Notion","notion-query-data-sources",qPipe,{cache:{refresh:true}})]);
   matches=rowsOf(a);pipe=rowsOf(b);acted={};for(const k in details)delete details[k];renderMatches();renderPipe();say("")}catch(e){say(errText(e))}});
-$("scan").addEventListener("click",()=>say("In the real app, this starts Truffle: it searches job boards, LinkedIn job pages and saved companies, then adds new matches here. This demo uses example data."));
+let scanning=false;
+$("scan").addEventListener("click",()=>{if(scanning)return;scanning=true;
+  const b=$("scan");b.setAttribute("aria-busy","true");b.setAttribute("aria-disabled","true");say("");$("sniff").hidden=false;
+  setTimeout(()=>{$("sniff").hidden=true;scanning=false;b.removeAttribute("aria-busy");b.removeAttribute("aria-disabled");
+    say("In the real app, this starts Truffle: it searches job boards, LinkedIn job pages and saved companies, then adds new matches here. This demo uses example data.")},2600)});
 addEventListener("hashchange",route);
 renderFilters();route();
 (async()=>{const b=$("install");let d=null,st="none";try{d=await window.claude?.use("desktop");if(d&&d.fs)return;if(d&&d.install)st=await d.install.state()}catch(e){}
