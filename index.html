@@ -94,6 +94,8 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
 .item.held{position:relative;overflow:hidden}
 .item.held .main>:not(.act),.item.held .main .act>.lk,.item.held .main .act>[data-det]{opacity:.38;transition:opacity .2s}
 .item.held .state{font-weight:500;color:var(--ink)}
+.act .slot{min-width:84px}
+.act .state.slot{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-size:15px}
 .item .tbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#C8873E;transform-origin:left;animation:tdrain 8s linear forwards}
 .item.fold{max-height:0!important;opacity:0;margin-top:-10px;border-width:0;transition:max-height .3s ease,opacity .3s ease,margin .3s ease}
 @keyframes tdrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -463,8 +465,8 @@ function renderMatches(){
         <div class="meta">${posted(r["date:Posted on:start"])}${r.Location?`<span><b>${esc(r.Location)}</b></span>`:""}${r.Language?`<span>${esc(r.Language)}</span>`:""}${dl?`<span>Deadline <b>${esc(fmtDate(dl))}</b></span>`:""}${Array.isArray(docs)&&docs.length?`<span>${esc(docs.join(", "))}</span>`:""}${r["date:Found on:start"]?`<span>Found ${esc(fmtDate(r["date:Found on:start"]))}</span>`:""}</div>
         ${r["Fit notes"]?`<p class="why">${esc(r["Fit notes"])}</p>`:""}
       </div>
-      <div class="act">${a?`<span class="state" role="status">${a==="To tailor"?"Added to tracker":"Skipped"}</span><button class="btn pri" data-act="New match">Undo</button>`:
-        `<button class="btn pri" data-act="To tailor">Apply</button><button class="btn" data-act="Skipped">Skip</button>`}
+      <div class="act">${a?(a==="To tailor"?`<button class="btn pri slot" data-act="New match">Undo</button><span class="state slot" role="status">Added<span class="vh"> to tracker</span></span>`:`<span class="state slot" role="status">Skipped</span><button class="btn pri slot" data-act="New match">Undo</button>`):
+        `<button class="btn pri slot" data-act="To tailor">Apply</button><button class="btn slot" data-act="Skipped">Skip</button>`}
         ${detBtn()}${link?`<a href="${esc(link)}" target="_blank" rel="noopener" class="lk">Posting <span aria-hidden="true">↗</span><span class="vh"> (opens in a new tab)</span></a>`:""}</div>
     </div><div class="det" hidden></div></article>`}).join("")+moreBtn(list.length-limM,"m");
 }
