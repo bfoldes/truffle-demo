@@ -625,10 +625,10 @@ async function setStatus(url,status){
   const upd=st=>mcp.callTool("Notion","notion-update-page",{page_id:url,command:"update_properties",properties:{Status:st}});
   const move=ds=>mcp.callTool("Notion","notion-move-pages",{page_or_database_ids:[url],new_parent:{type:"data_source_id",data_source_id:ds},missing_properties:"omit"});
   try{
-    if(status==="To tailor"){await move(APPS_DS);await upd("To tailor");say(clean(r.Companies)+" is now in the tracker as To tailor. In the real app, Apply also opens the job posting.");setTimeout(()=>say(""),5000)}
-    else if(status==="Skipped"){await upd("Skipped");say("")}
-    else if(prev==="To tailor"){await move(INBOX_DS);await upd("New match");say("")}
-    else{await upd("New match");say("")}
+    if(status==="To tailor"){await move(APPS_DS);await upd("To tailor")}
+    else if(status==="Skipped"){await upd("Skipped")}
+    else if(prev==="To tailor"){await move(INBOX_DS);await upd("New match")}
+    else{await upd("New match")}
     mcp.invalidate("Notion","notion-query-data-sources").catch(()=>{});
     if(status==="To tailor"||prev==="To tailor"){try{pipe=rowsOf(await mcp.callTool("Notion","notion-query-data-sources",qPipe,{cache:{refresh:true}}));renderPipe()}catch(e){}}
   }catch(e){acted[url]=prev;clearPend(url);renderMatches();say("Couldn't update "+(clean(r.Companies)||"this job")+". "+errText(e))}
