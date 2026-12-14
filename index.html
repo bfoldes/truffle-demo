@@ -91,7 +91,13 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
 .list{display:grid;gap:10px;margin:18px 0 72px}
 .item{border:1px solid var(--line);border-radius:18px;background:var(--card);transition:opacity .25s,border-color .2s}
 .item:hover{border-color:var(--line2)}
-.item.done{opacity:.45}
+.item.held{position:relative;overflow:hidden}
+.item.held .main>:not(.act),.item.held .main .act>.lk,.item.held .main .act>[data-det]{opacity:.38;transition:opacity .2s}
+.item.held .state{font-weight:500;color:var(--ink)}
+.item .tbar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#C8873E;transform-origin:left;animation:tdrain 8s linear forwards}
+.item.fold{max-height:0!important;opacity:0;margin-top:-10px;border-width:0;transition:max-height .3s ease,opacity .3s ease,margin .3s ease}
+@keyframes tdrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.item .tbar{display:none}.item.fold{transition:none}}
 .main{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:20px;align-items:center;padding:18px 22px}
 .sc{display:flex;flex-direction:column;align-items:center;gap:6px}
 .ring{position:relative;width:52px;height:52px}.ring svg{width:52px;height:52px;transform:rotate(-90deg)}
@@ -444,12 +450,12 @@ function renderMatches(){
   $("cnt-m").textContent=open?String(open):"";
   const last=matches.map(r=>r["date:Found on:start"]).filter(Boolean).sort().pop();
   $("subline").textContent=matches.length?`${open} waiting for you${last?" · newest found "+fmtDate(last):""}`:"No new matches right now. Truffle runs every morning at 6:44.";
-  const list=matches.filter(r=>filter==="All"||r.Fit===filter||r.Location===filter).sort((x,y)=>(justFound.has(y.url)?1:0)-(justFound.has(x.url)?1:0));
-  if(!list.length){$("slips").innerHTML=`<p class="empty">${matches.length?"Nothing in this filter.":"All caught up. New matches arrive after the next scan."}</p>`;return}
+  const list=withHeld().filter(r=>(!acted[r.url]||pend[r.url])&&(filter==="All"||r.Fit===filter||r.Location===filter)).sort((x,y)=>(justFound.has(y.url)?1:0)-(justFound.has(x.url)?1:0));
+  if(!list.length){$("slips").innerHTML=`<p class="empty">${open?"Nothing in this filter.":"All caught up. New matches arrive after the next scan."}</p>`;return}
   $("slips").innerHTML=list.slice(0,limM).map(r=>{
     const a=acted[r.url],link=safeUrl(r["Link to job"]),dl=r["date:Deadline:start"];
     let docs=r["Docs needed"];try{if(typeof docs==="string")docs=JSON.parse(docs)}catch(e){docs=[docs]}
-    return `<article class="item${a?" done":""}${justFound.has(r.url)?" just":""}" data-u="${esc(r.url)}"><div class="main">
+    return `<article class="item${a?" held":""}${justFound.has(r.url)?" just":""}" data-u="${esc(r.url)}">${a&&pend[r.url]?`<i class="tbar" style="animation-delay:-${Date.now()-pend[r.url].at}ms"></i>`:""}<div class="main">
       <div class="sc">${ring(r["Match score"],r.Fit)}</div>
       <div>
         <div class="co">${justFound.has(r.url)?`<span class="newtag">New</span>`:""}${esc(r.Companies)}${r["Company type"]?" · "+esc(r["Company type"]):""}</div>
@@ -457,7 +463,7 @@ function renderMatches(){
         <div class="meta">${posted(r["date:Posted on:start"])}${r.Location?`<span><b>${esc(r.Location)}</b></span>`:""}${r.Language?`<span>${esc(r.Language)}</span>`:""}${dl?`<span>Deadline <b>${esc(fmtDate(dl))}</b></span>`:""}${Array.isArray(docs)&&docs.length?`<span>${esc(docs.join(", "))}</span>`:""}${r["date:Found on:start"]?`<span>Found ${esc(fmtDate(r["date:Found on:start"]))}</span>`:""}</div>
         ${r["Fit notes"]?`<p class="why">${esc(r["Fit notes"])}</p>`:""}
       </div>
-      <div class="act">${a?`<span class="state">${a==="To tailor"?"Added to tracker":"Skipped"}</span><button class="btn sm" data-act="New match">Undo</button>`:
+      <div class="act">${a?`<span class="state" role="status">${a==="To tailor"?"Added to tracker":"Skipped"}</span><button class="btn pri" data-act="New match">Undo</button>`:
         `<button class="btn pri" data-act="To tailor">Apply</button><button class="btn" data-act="Skipped">Skip</button>`}
         ${detBtn()}${link?`<a href="${esc(link)}" target="_blank" rel="noopener" class="lk">Posting <span aria-hidden="true">↗</span><span class="vh"> (opens in a new tab)</span></a>`:""}</div>
     </div><div class="det" hidden></div></article>`}).join("")+moreBtn(list.length-limM,"m");
@@ -604,9 +610,16 @@ $("pf-save").addEventListener("click",async()=>{
   finally{$("pf-save").textContent="Save profile"}
 });
 
+const UNDO_MS=8000,pend={},held={};
+function withHeld(){const out=matches.slice();for(const u in held){if(pend[u]&&!out.some(x=>x.url===u)){const h=held[u];out.splice(Math.min(h.i,out.length),0,h.r)}}return out}
+function foldLater(url){clearTimeout(pend[url]&&pend[url].t);const at=pend[url]?pend[url].at:Date.now();pend[url]={at,t:setTimeout(()=>{const el=document.querySelector(`.item.held[data-u="${CSS.escape(url)}"]`);delete pend[url];delete held[url];if(el){el.style.maxHeight=el.offsetHeight+"px";void el.offsetHeight;el.classList.add("fold");setTimeout(renderMatches,320)}else renderMatches()},UNDO_MS-(Date.now()-at))}}
+function clearPend(url){if(pend[url]){clearTimeout(pend[url].t);delete pend[url]}delete held[url]}
 async function setStatus(url,status){
-  const r=matches.find(x=>x.url===url);if(!r)return;
-  const prev=acted[url];acted[url]=status==="New match"?undefined:status;renderMatches();
+  const r=matches.find(x=>x.url===url)||(held[url]&&held[url].r);if(!r)return;
+  if(status!=="New match")held[url]={r,i:Math.max(0,matches.findIndex(x=>x.url===url))};
+  else if(!matches.some(x=>x.url===url)){const h=held[url];matches.splice(h?Math.min(h.i,matches.length):0,0,r)}
+  const prev=acted[url];acted[url]=status==="New match"?undefined:status;
+  if(status==="New match")clearPend(url);else foldLater(url);renderMatches();
   const upd=st=>mcp.callTool("Notion","notion-update-page",{page_id:url,command:"update_properties",properties:{Status:st}});
   const move=ds=>mcp.callTool("Notion","notion-move-pages",{page_or_database_ids:[url],new_parent:{type:"data_source_id",data_source_id:ds},missing_properties:"omit"});
   try{
@@ -616,7 +629,7 @@ async function setStatus(url,status){
     else{await upd("New match");say("")}
     mcp.invalidate("Notion","notion-query-data-sources").catch(()=>{});
     if(status==="To tailor"||prev==="To tailor"){try{pipe=rowsOf(await mcp.callTool("Notion","notion-query-data-sources",qPipe,{cache:{refresh:true}}));renderPipe()}catch(e){}}
-  }catch(e){acted[url]=prev;renderMatches();say("Couldn't update "+(clean(r.Companies)||"this job")+". "+errText(e))}
+  }catch(e){acted[url]=prev;clearPend(url);renderMatches();say("Couldn't update "+(clean(r.Companies)||"this job")+". "+errText(e))}
 }
 
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;limM=STEP;renderFilters();renderMatches()});
