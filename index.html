@@ -88,6 +88,12 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
 .chip{min-height:38px;padding:0 14px;border:1px solid var(--line2);border-radius:19px;background:transparent;color:var(--ink);font-size:14px}
 .chip:hover{border-color:var(--mid)}
 .chip[aria-pressed=true]{background:var(--lime);color:var(--dark);border-color:var(--lime)}
+.fbar{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;margin:24px 0 8px}.fbar .filters{margin:0}
+.sortby{display:inline-flex;align-items:center;gap:8px}
+.sortby label{font-size:14px;color:var(--mut);font-weight:400}
+.sortby select{appearance:none;-webkit-appearance:none;font:inherit;font-size:14px;color:var(--hi);min-height:38px;padding:0 36px 0 12px;border:1px solid var(--line2);border-radius:10px;background:transparent url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2710%27 height=%276%27%3E%3Cpath d=%27M1 1l4 4 4-4%27 stroke=%27%237A6352%27 fill=%27none%27 stroke-width=%271.5%27/%3E%3C/svg%3E") no-repeat right 12px center;cursor:pointer}
+.sortby select:hover{border-color:var(--mid)}
+.sortby select:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .list{display:grid;gap:10px;margin:18px 0 72px}
 .item{border:1px solid var(--line);border-radius:18px;background:var(--card);transition:opacity .25s,border-color .2s}
 .item:hover{border-color:var(--line2)}
@@ -139,7 +145,7 @@ a{color:var(--lime);text-decoration:underline;text-decoration-color:var(--mid);t
 @media(max-width:760px){.main{grid-template-columns:56px minmax(0,1fr);gap:14px}.act{grid-column:1/-1;justify-content:flex-start}.det{padding:16px 18px 20px}}
 </style>
 <main class="wrap" id="view-matches">
-  <div class="filters" id="filters" role="group" aria-label="Filter matches"></div>
+  <div class="fbar"><div class="filters" id="filters" role="group" aria-label="Filter matches"></div><div class="sortby"><label for="sortsel">Sort by</label><select id="sortsel"><option value="score">Best match</option><option value="new">Newest</option></select></div></div>
   <div class="list" id="slips"><p class="empty">Loading matches…</p></div>
 </main>
 
@@ -361,6 +367,8 @@ const safeUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
 let justFound=new Set(),mcp=null,matches=[],pipe=[],filter="All",pfilter="All",acted={},limM=20,limP=20;const STEP=20;
 const moreBtn=(left,k)=>left>0?`<button class="more" data-more="${k}">Show ${Math.min(STEP,left)} more <span>${left} left</span></button>`:"";
 const details={};
+let sortBy="score";try{if(localStorage.getItem("truffle-sort")==="new")sortBy="new"}catch(e){}
+const byNew=(a,b)=>String(b["date:Found on:start"]||"").localeCompare(String(a["date:Found on:start"]||""))||String(b["date:Posted on:start"]||"").localeCompare(String(a["date:Posted on:start"]||""))||(Number(b["Match score"])||0)-(Number(a["Match score"])||0);
 
 function say(t){const m=$("msg");if(!t){m.hidden=true;return}m.hidden=false;m.textContent=t}
 function posted(s){if(!s)return `<span class="pdate">Posted date not shown</span>`;const [y,mo,d]=String(s).slice(0,10).split("-").map(Number);const t=new Date();const days=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(y,mo-1,d))/864e5);
@@ -440,7 +448,7 @@ function showNone(box,url){box.textContent="";const p=document.createElement("p"
 
 /* ---------- views ---------- */
 function chips(id,opts,cur){$(id).innerHTML=opts.map(o=>`<button class="chip" data-f="${o}" aria-pressed="${o===cur}">${o}</button>`).join("")}
-function renderFilters(){chips("filters",["All","Top match","Good","Partial","Stretch","Remote","Hybrid","On-site"],filter);chips("pfilters",["All",...(mode==="open"?STAGES.slice(0,5):STAGES).map(s=>s[0])],mode==="open"?pfilter:afilter)}
+function renderFilters(){$("sortsel").value=sortBy;chips("filters",["All","Top match","Good","Partial","Stretch","Remote","Hybrid","On-site"],filter);chips("pfilters",["All",...(mode==="open"?STAGES.slice(0,5):STAGES).map(s=>s[0])],mode==="open"?pfilter:afilter)}
 function ring(sc,fit){
   const n=Number(sc),has=sc!==null&&sc!==undefined&&sc!==""&&!isNaN(n),v=has?Math.max(0,Math.min(100,n)):0;
   const C=2*Math.PI*21,col=fit==="Top match"?"var(--top)":fit==="Partial"?"var(--org)":fit==="Stretch"?"#A08A76":"var(--good)";
@@ -452,7 +460,7 @@ function renderMatches(){
   $("cnt-m").textContent=open?String(open):"";
   const last=matches.map(r=>r["date:Found on:start"]).filter(Boolean).sort().pop();
   $("subline").textContent=matches.length?`${open} waiting for you${last?" · newest found "+fmtDate(last):""}`:"No new matches right now. Truffle runs every morning at 6:44.";
-  const list=withHeld().filter(r=>(!acted[r.url]||pend[r.url])&&(filter==="All"||r.Fit===filter||r.Location===filter)).sort((x,y)=>(justFound.has(y.url)?1:0)-(justFound.has(x.url)?1:0));
+  const list=withHeld().filter(r=>(!acted[r.url]||pend[r.url])&&(filter==="All"||r.Fit===filter||r.Location===filter)).sort((x,y)=>(justFound.has(y.url)?1:0)-(justFound.has(x.url)?1:0)||(sortBy==="new"?byNew(x,y):0));
   if(!list.length){$("slips").innerHTML=`<p class="empty">${open?"Nothing in this filter.":"All caught up. New matches arrive after the next scan."}</p>`;return}
   $("slips").innerHTML=list.slice(0,limM).map(r=>{
     const a=acted[r.url],link=safeUrl(r["Link to job"]),dl=r["date:Deadline:start"];
@@ -635,6 +643,7 @@ async function setStatus(url,status){
 }
 
 $("filters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filter=b.dataset.f;limM=STEP;renderFilters();renderMatches()});
+$("sortsel").addEventListener("change",e=>{sortBy=e.target.value==="new"?"new":"score";try{localStorage.setItem("truffle-sort",sortBy)}catch(err){}limM=STEP;renderFilters();renderMatches()});
 $("pfilters").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;if(mode==="open")pfilter=b.dataset.f;else afilter=b.dataset.f;limP=STEP;renderFilters();renderPipe()});
 $("plist").addEventListener("change",async e=>{
   const sel=e.target.closest("[data-status]");if(!sel||!mcp)return;
